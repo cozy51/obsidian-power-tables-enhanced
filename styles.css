@@ -1,0 +1,1914 @@
+/* ---------- floating panel ---------- */
+
+.ptb-toolbar {
+	position: fixed;
+	z-index: var(--layer-popover, 999);
+	width: 238px;
+	background: var(--background-primary);
+	border: 1px solid var(--background-modifier-border-hover);
+	border-radius: var(--radius-m, 8px);
+	box-shadow: var(--shadow-s), 0 6px 22px rgba(0, 0, 0, 0.14);
+	font-size: 12px;
+	user-select: none;
+	overflow: hidden;
+}
+
+.ptb-head {
+	display: flex;
+	align-items: center;
+	gap: 6px;
+	padding: 5px 6px 5px 9px;
+	background: var(--background-secondary);
+	border-bottom: 1px solid var(--background-modifier-border);
+	cursor: grab;
+	color: var(--text-muted);
+}
+
+.ptb-head:active {
+	cursor: grabbing;
+}
+
+/* The pointer is within a few pixels of a header cell's right edge, so the next
+   drag would resize that column. Applied to the cell itself, which belongs to
+   the rendered table rather than to this plugin, hence the element in the
+   selector: it has to outrank whatever the theme puts on a th. */
+/* The cursor is scoped under the two containers headerEdgeAt already requires,
+   and repeated for everything inside the cell. It is the one declaration here
+   with a competitor: the editor puts its own cursor on table cells and on the
+   content within them, and a bare th.ptb-col-edge only ties with that, so the
+   later stylesheet won and the pointer never changed. The box-shadow below was
+   uncontested, which is why the line showed up while the cursor did not.
+   The descendant selectors matter because the pointer is usually over a span
+   or a text node inside the cell rather than the cell itself. */
+.markdown-rendered th.ptb-col-edge,
+.markdown-rendered td.ptb-col-edge,
+.cm-table-widget th.ptb-col-edge,
+.cm-table-widget td.ptb-col-edge,
+.markdown-rendered th.ptb-col-edge *,
+.markdown-rendered td.ptb-col-edge *,
+.cm-table-widget th.ptb-col-edge *,
+.cm-table-widget td.ptb-col-edge * {
+	cursor: col-resize;
+}
+
+/* Draw the line that is about to move. The cursor says a drag is possible; this
+   says which of the two boundaries it will take, which started mattering once
+   the band became grabbable from either side. Inset so it sits on the cell's
+   own edge without changing layout, which a border would. */
+.markdown-rendered th.ptb-col-edge,
+.markdown-rendered td.ptb-col-edge,
+.cm-table-widget th.ptb-col-edge,
+.cm-table-widget td.ptb-col-edge {
+	box-shadow: inset -2px 0 0 0 var(--interactive-accent);
+}
+
+.ptb-grip {
+	display: flex;
+	align-items: center;
+	opacity: 0.6;
+}
+
+.ptb-grip svg,
+.ptb-close svg {
+	width: 13px;
+	height: 13px;
+}
+
+.ptb-title {
+	flex: 1;
+	font-weight: 600;
+	font-size: 11.5px;
+	color: var(--text-normal);
+}
+
+.ptb-close {
+	display: flex;
+	align-items: center;
+	cursor: pointer;
+	border-radius: 4px;
+	padding: 3px;
+}
+
+.ptb-close:hover {
+	background: var(--background-modifier-hover);
+	color: var(--text-normal);
+}
+
+.ptb-body {
+	padding: 8px 10px 9px;
+}
+
+/* fill / text segmented switch with current-color bars */
+.ptb-modes {
+	display: flex;
+	gap: 2px;
+	background: var(--background-secondary);
+	border: 1px solid var(--background-modifier-border);
+	border-radius: 6px;
+	padding: 2px;
+	margin-bottom: 6px;
+}
+
+button.ptb-mode {
+	flex: 1;
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: 3px;
+	height: auto;
+	padding: 4px 0 5px;
+	font-size: 11px;
+	background: transparent;
+	border: none;
+	box-shadow: none;
+	border-radius: 4px;
+	color: var(--text-muted);
+	cursor: pointer;
+}
+
+button.ptb-mode:hover {
+	color: var(--text-normal);
+}
+
+button.ptb-mode.is-active {
+	background: var(--background-primary);
+	color: var(--text-accent);
+	font-weight: 600;
+	box-shadow:
+		0 1px 2px rgba(0, 0, 0, 0.18),
+		inset 0 0 0 1px var(--interactive-accent);
+}
+
+/* the colour chip under the active label picks up the accent ring too, so the
+   selection reads even at a glance across the three */
+button.ptb-mode.is-active .ptb-chip {
+	border-color: var(--interactive-accent);
+}
+
+.ptb-chip {
+	display: block;
+	width: 32px;
+	height: 4px;
+	border-radius: 2px;
+	border: 1px solid var(--background-modifier-border);
+}
+
+.ptb-label {
+	font-size: 9.5px;
+	font-weight: 600;
+	text-transform: uppercase;
+	letter-spacing: 0.06em;
+	color: var(--text-faint);
+	margin: 8px 0 4px;
+}
+
+/* swatch grids, theme row, generated tint/shade grid, standard row */
+.ptb-grid {
+	display: grid;
+	grid-template-columns: repeat(8, 1fr);
+	gap: 3px;
+}
+
+.ptb-span2 {
+	grid-column: 1 / -1;
+}
+
+/* Excel-style stats chip for a drag selection */
+.ptb-stats {
+	position: fixed;
+	bottom: 28px;
+	left: 50%;
+	transform: translateX(-50%);
+	z-index: var(--layer-popover, 999);
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	background: #1e1e24;
+	color: #fff;
+	border-radius: 7px;
+	padding: 6px 12px;
+	font-size: 11.5px;
+	box-shadow: 0 6px 18px rgba(0, 0, 0, 0.3);
+}
+
+button.ptb-stats-btn {
+	height: auto;
+	padding: 3px 8px;
+	font-size: 11px;
+	border-radius: 5px;
+	background: var(--interactive-accent);
+	color: var(--text-on-accent);
+	border: none;
+	box-shadow: none;
+	cursor: pointer;
+}
+
+/* the actions that belong to a selection, on the same bar as its readout. The
+   bar paints its own dark surface, so these ignore the theme's button colors
+   and take their contrast from it. */
+.ptb-stats-acts {
+	display: flex;
+	align-items: center;
+	gap: 1px;
+	padding-right: 8px;
+	margin-right: 2px;
+	border-right: 1px solid rgba(255, 255, 255, 0.18);
+}
+
+button.ptb-stats-icon {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	width: 24px;
+	height: 22px;
+	padding: 0;
+	border: none;
+	border-radius: 5px;
+	background: none;
+	box-shadow: none;
+	color: rgba(255, 255, 255, 0.82);
+	cursor: pointer;
+}
+
+button.ptb-stats-icon:hover {
+	background: rgba(255, 255, 255, 0.14);
+	color: #fff;
+}
+
+button.ptb-stats-icon svg {
+	width: 14px;
+	height: 14px;
+}
+
+.ptb-grid.ptb-variants {
+	gap: 2px 3px;
+	margin-top: 3px;
+}
+
+button.ptb-swatch {
+	width: 100%;
+	height: 17px;
+	min-width: 0;
+	padding: 0;
+	border-radius: 3px;
+	border: 1px solid var(--background-modifier-border);
+	box-shadow: none;
+	cursor: pointer;
+	line-height: 1;
+}
+
+.ptb-variants button.ptb-swatch {
+	height: 13px;
+	border-radius: 2px;
+}
+
+button.ptb-swatch:hover {
+	transform: scale(1.2);
+	border-color: var(--text-normal);
+	position: relative;
+	z-index: 1;
+}
+
+/* No color + More colors… share one row */
+.ptb-items {
+	margin-top: 8px;
+	display: flex;
+	gap: 2px;
+}
+
+button.ptb-item {
+	display: flex;
+	align-items: center;
+	gap: 7px;
+	flex: 1;
+	min-width: 0;
+	height: auto;
+	padding: 4px 6px;
+	font-size: 11.5px;
+	justify-content: flex-start;
+	background: transparent;
+	border: none;
+	box-shadow: none;
+	border-radius: 4px;
+	color: var(--text-normal);
+	cursor: pointer;
+}
+
+button.ptb-item:hover {
+	background: var(--background-modifier-hover);
+}
+
+.ptb-noicon {
+	width: 14px;
+	height: 14px;
+	border-radius: 3px;
+	border: 1px solid var(--background-modifier-border);
+	background:
+		linear-gradient(to top right, transparent 42%, var(--color-red, #e93147) 46%, var(--color-red, #e93147) 54%, transparent 58%),
+		var(--background-primary);
+}
+
+.ptb-item-icon {
+	display: flex;
+	align-items: center;
+	color: var(--text-muted);
+}
+
+.ptb-item-icon svg {
+	width: 14px;
+	height: 14px;
+}
+
+input.ptb-hidden-color {
+	position: absolute;
+	width: 0;
+	height: 0;
+	opacity: 0;
+	border: none;
+	padding: 0;
+	pointer-events: none;
+}
+
+.ptb-sep {
+	height: 1px;
+	background: var(--background-modifier-border);
+	margin: 8px -10px;
+}
+
+/* table actions */
+.ptb-foot {
+	display: flex;
+	gap: 6px;
+}
+
+button.ptb-mini {
+	flex: 1;
+	font-size: 11px;
+	height: auto;
+	padding: 4px 8px;
+	box-shadow: none;
+}
+
+.ptb-hint {
+	color: var(--text-faint);
+	font-size: 9.5px;
+	margin-top: 7px;
+	line-height: 1.35;
+	text-align: center;
+}
+
+/* ---------- shared panel (sidebar + floating body) ---------- */
+
+.ptb-panel {
+	font-size: 12px;
+	user-select: none;
+}
+
+.ptb-sidebar {
+	padding: 10px 12px;
+}
+
+.ptb-panelhead {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	margin-bottom: 2px;
+}
+
+.ptb-paneltitle {
+	font-weight: 700;
+	font-size: 12.5px;
+	flex: 1;
+	color: var(--text-normal);
+}
+
+.ptb-refchip {
+	font-family: var(--font-monospace);
+	font-size: 11px;
+	color: var(--text-muted);
+	background: var(--background-secondary);
+	border: 1px solid var(--background-modifier-border);
+	border-radius: 5px;
+	padding: 1px 6px;
+}
+
+.ptb-gear {
+	display: flex;
+	align-items: center;
+	color: var(--text-muted);
+	cursor: pointer;
+}
+
+.ptb-gear:hover {
+	color: var(--text-normal);
+}
+
+.ptb-gear svg {
+	width: 14px;
+	height: 14px;
+}
+
+.ptb-summary {
+	font-size: 11px;
+	color: var(--text-muted);
+	margin-bottom: 4px;
+}
+
+.ptb-fx {
+	display: flex;
+	align-items: center;
+	gap: 6px;
+	margin: 2px 0 4px;
+	/* anchors the suggestion list under the input */
+	position: relative;
+}
+
+/* the caret is somewhere a reference could go, so clicking a cell will insert
+   one instead of committing. A quiet cue, since it comes and goes as you type */
+.ptb-fx-input.is-pointing {
+	border-color: var(--interactive-accent);
+}
+
+.ptb-fx-ac {
+	display: none;
+	position: absolute;
+	top: 100%;
+	left: 0;
+	right: 0;
+	z-index: var(--layer-popover, 999);
+	max-height: 176px;
+	overflow-y: auto;
+	margin-top: 2px;
+	padding: 2px;
+	background-color: var(--background-primary);
+	border: 1px solid var(--background-modifier-border);
+	border-radius: 6px;
+	box-shadow: 0 4px 12px rgba(0, 0, 0, 0.18);
+}
+
+.ptb-fx-ac.is-open {
+	display: block;
+}
+
+.ptb-fx-ac-item {
+	padding: 3px 8px;
+	border-radius: 4px;
+	font-family: var(--font-monospace);
+	font-size: 12px;
+	line-height: 1.4;
+	color: var(--text-normal);
+	cursor: pointer;
+}
+
+.ptb-fx-ac-item:hover,
+.ptb-fx-ac-item.is-active {
+	background-color: var(--background-modifier-hover);
+}
+
+.ptb-fx-icon {
+	font-family: var(--font-monospace);
+	font-size: 11px;
+	font-style: italic;
+	color: var(--text-faint);
+}
+
+input.ptb-fx-input {
+	flex: 1;
+	height: 26px;
+	font-family: var(--font-monospace);
+	font-size: 11.5px;
+	border: 1px solid var(--background-modifier-border);
+	border-radius: 5px;
+	background: var(--background-primary);
+	padding: 0 7px;
+}
+
+input.ptb-fx-modal-input {
+	width: 100%;
+	font-family: var(--font-monospace);
+	font-size: 13px;
+	padding: 6px 8px;
+}
+
+.ptb-rule-swatches {
+	display: flex;
+	gap: 4px;
+	margin-bottom: 6px;
+}
+
+button.ptb-rule-swatch {
+	width: 24px;
+	height: 24px;
+	min-width: 0;
+	padding: 0;
+	border-radius: 5px;
+	border: 1px solid var(--background-modifier-border);
+	box-shadow: none;
+	cursor: pointer;
+}
+
+button.ptb-rule-swatch.is-active {
+	outline: 2px solid var(--interactive-accent);
+	outline-offset: 1px;
+}
+
+/* stored-rule list in the Rules dialog */
+.ptb-rulelist {
+	display: flex;
+	flex-direction: column;
+	gap: 4px;
+	margin: 4px 0 10px;
+}
+
+.ptb-rulerow {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	padding: 4px 8px;
+	border: 1px solid var(--background-modifier-border);
+	border-radius: 6px;
+}
+
+.ptb-rulerow.is-editing {
+	border-color: var(--interactive-accent);
+}
+
+.ptb-rulecond {
+	flex: 1;
+	font-size: 13px;
+}
+
+.ptb-rulechips {
+	display: inline-flex;
+	gap: 3px;
+}
+
+.ptb-rulechip {
+	width: 14px;
+	height: 14px;
+	border-radius: 3px;
+	border: 1px solid var(--background-modifier-border);
+	display: inline-block;
+}
+
+.ptb-rulechip.ptb-chip-none {
+	background: repeating-linear-gradient(
+		45deg,
+		transparent,
+		transparent 3px,
+		var(--background-modifier-border) 3px,
+		var(--background-modifier-border) 5px
+	);
+}
+
+button.ptb-rulebtn {
+	flex: 0 0 auto;
+	width: 26px;
+}
+
+/* global table appearance (opt-in settings). Per-table overrides ride on the
+   table element (from a data-tbl header marker): .ptb-t-striped forces on,
+   .ptb-t-nostriped forces off, and so on for compact, guides, and headerfill. */
+body.ptb-striped .markdown-rendered table:not(.ptb-t-nostriped) tbody tr:nth-child(even) > td,
+body.ptb-striped .cm-table-widget table:not(.ptb-t-nostriped) tr:nth-child(even) > td,
+.markdown-rendered table.ptb-t-striped tbody tr:nth-child(even) > td,
+.cm-table-widget table.ptb-t-striped tr:nth-child(even) > td {
+	background-color: var(--background-secondary);
+}
+
+/* sticky headers need an opaque th so scrolled rows never bleed through.
+   This sits BEFORE the header-fill rule on purpose: same specificity, so an
+   active header fill wins the background; per-cell inline colors beat both. */
+body.ptb-sticky .markdown-rendered table:not(.ptb-t-nosticky) th,
+body.ptb-sticky .cm-table-widget table:not(.ptb-t-nosticky) th,
+.markdown-rendered table.ptb-t-sticky th,
+.cm-table-widget table.ptb-t-sticky th {
+	background-color: var(--background-primary);
+}
+
+body.ptb-headerfill .markdown-rendered table:not(.ptb-t-noheaderfill) th,
+body.ptb-headerfill .cm-table-widget table:not(.ptb-t-noheaderfill) th,
+.markdown-rendered table.ptb-t-headerfill th,
+.cm-table-widget table.ptb-t-headerfill th {
+	background-color: var(--ptb-header-fill, #E3F0FC);
+}
+
+body.ptb-sticky .markdown-rendered table:not(.ptb-t-nosticky) thead th,
+body.ptb-sticky .cm-table-widget table:not(.ptb-t-nosticky) tr:first-child > th,
+.markdown-rendered table.ptb-t-sticky thead th,
+.cm-table-widget table.ptb-t-sticky tr:first-child > th {
+	position: sticky;
+	top: -1px;
+	z-index: 2;
+}
+
+body.ptb-compact .markdown-rendered table:not(.ptb-t-nocompact) td,
+body.ptb-compact .markdown-rendered table:not(.ptb-t-nocompact) th,
+body.ptb-compact .cm-table-widget table:not(.ptb-t-nocompact) td,
+body.ptb-compact .cm-table-widget table:not(.ptb-t-nocompact) th,
+.markdown-rendered table.ptb-t-compact td,
+.markdown-rendered table.ptb-t-compact th,
+.cm-table-widget table.ptb-t-compact td,
+.cm-table-widget table.ptb-t-compact th {
+	padding-top: 1px;
+	padding-bottom: 1px;
+}
+
+/* ---------- AutoFilter ----------
+   Hidden rows keep their markdown; display:none only takes them off screen. */
+tr.ptb-fhidden {
+	display: none;
+}
+
+/* The funnel sits at the right-hand end of the header, where Excel puts it,
+   which is also where the column-resize band runs: the button takes the pixels
+   it covers and the band keeps the rest (see headerEdgeAt).
+
+   The cell is marked with a class rather than matched with :has(), for the same
+   reason the borders are: :has() invalidates styles up the tree whenever any
+   descendant changes, and a note full of tables being live-edited changes
+   descendants constantly. */
+.ptb-hasfunnel {
+	position: relative;
+	padding-right: 20px;
+}
+
+.ptb-funnel {
+	position: absolute;
+	top: 50%;
+	right: 3px;
+	transform: translateY(-50%);
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	width: 15px;
+	height: 15px;
+	z-index: 3;
+	border-radius: 3px;
+	color: var(--text-faint);
+	cursor: pointer;
+}
+
+.ptb-funnel:hover {
+	background-color: var(--background-modifier-hover);
+	color: var(--text-normal);
+}
+
+.ptb-funnel .svg-icon {
+	width: 12px;
+	height: 12px;
+}
+
+/* a filtering column says so: this is the only sign on screen that rows are
+   missing, so it reads as the accent rather than as more grey furniture */
+.ptb-funnel-on {
+	color: var(--interactive-accent);
+	background-color: var(--background-modifier-hover);
+}
+
+/* ---------- data bars ----------
+   background-image rather than background-color, so a cell that also carries a
+   fill of its own still shows it behind the bar rather than losing it. The bar
+   is drawn from the inline --ptb-bar the render pass sets; without the plugin
+   there is no variable, no class and no bar, and the number is simply a number. */
+/* ptb-databar, not ptb-bar: that one is the toolbar, and a cell wearing it
+   inherited display:flex and collapsed to a strip. */
+.ptb-databar {
+	background-image: linear-gradient(
+		to right,
+		var(--ptb-databar-color) 0 var(--ptb-databar),
+		transparent var(--ptb-databar)
+	);
+	background-repeat: no-repeat;
+}
+
+/* ---------- icon sets ----------
+   Generated content rather than an injected element, deliberately: a span in
+   the cell would land in its textContent, and textContent is what the filters,
+   the data bars and the dropdown's value list all read. A ::before is invisible
+   to all of them, and to anyone opening the note without the plugin. */
+/* Positioned rather than left inline, because Live Preview renders a cell's
+   content inside a block of its own and an inline ::before ahead of a block
+   lands on its own line above the value. Absolute is the same answer the funnel
+   and the picker chevron already use, and it holds in both views. */
+/* Floated, after absolute positioning and after reserving space with padding
+   and with text-indent all failed to keep the glyph off the value.
+
+   The reason to float rather than guess again at the cell's internals: a float
+   cannot land on top of text. It is removed from flow but still reserves its
+   width, so line boxes beside it shorten, and a sibling that establishes its
+   own block formatting context is pushed aside whole instead. Both outcomes are
+   legible. Absolute positioning had the opposite property: when its containing
+   block turned out not to be the cell, it put the icon exactly where the value
+   already was and hid the minus sign in front of a negative number. */
+[data-ptb-icon]::before {
+	float: left;
+	margin-right: 5px;
+	font-size: 0.85em;
+}
+
+[data-ptb-icon="arrows-0"]::before {
+	content: "▲";
+	color: var(--color-green);
+}
+
+[data-ptb-icon="arrows-1"]::before {
+	content: "▬";
+	color: var(--color-yellow);
+}
+
+[data-ptb-icon="arrows-2"]::before {
+	content: "▼";
+	color: var(--color-red);
+}
+
+[data-ptb-icon="traffic-0"]::before {
+	content: "●";
+	color: var(--color-green);
+}
+
+[data-ptb-icon="traffic-1"]::before {
+	content: "●";
+	color: var(--color-yellow);
+}
+
+[data-ptb-icon="traffic-2"]::before {
+	content: "●";
+	color: var(--color-red);
+}
+
+[data-ptb-icon="symbols-0"]::before {
+	content: "✓";
+	color: var(--color-green);
+}
+
+[data-ptb-icon="symbols-1"]::before {
+	content: "!";
+	color: var(--color-yellow);
+}
+
+[data-ptb-icon="symbols-2"]::before {
+	content: "✗";
+	color: var(--color-red);
+}
+
+/* ---------- data validation: the picker chevron ----------
+   The cell keeps its own content, colors and number format; the chevron sits
+   beside it. Marked with a class rather than matched with :has(), for the
+   reason given above the funnel. */
+.ptb-hasdrop {
+	position: relative;
+	padding-right: 18px;
+}
+
+.ptb-drop {
+	position: absolute;
+	top: 50%;
+	right: 2px;
+	transform: translateY(-50%);
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	width: 14px;
+	height: 14px;
+	z-index: 2;
+	border-radius: 3px;
+	color: var(--text-faint);
+	opacity: 0.45;
+	cursor: pointer;
+}
+
+/* faint until wanted: a whole column of chevrons at full strength reads as
+   clutter, and one that vanishes entirely cannot be found on a touch screen */
+.ptb-hasdrop:hover .ptb-drop,
+.ptb-drop:hover {
+	opacity: 1;
+	background-color: var(--background-modifier-hover);
+	color: var(--text-normal);
+}
+
+.ptb-drop .svg-icon {
+	width: 11px;
+	height: 11px;
+}
+
+/* ---------- the AutoFilter dropdown ---------- */
+.ptb-fdrop {
+	position: fixed;
+	z-index: var(--layer-menu);
+	display: flex;
+	flex-direction: column;
+	gap: 6px;
+	width: 230px;
+	padding: 8px;
+	background-color: var(--background-secondary);
+	border: 1px solid var(--background-modifier-border);
+	border-radius: 8px;
+	box-shadow: var(--shadow-s);
+	font-size: var(--font-ui-small);
+}
+
+.ptb-fsorts {
+	display: flex;
+	gap: 4px;
+}
+
+.ptb-fbtn {
+	display: flex;
+	flex: 1;
+	gap: 4px;
+	align-items: center;
+	justify-content: center;
+	padding: 4px 6px;
+	font-size: var(--font-ui-smaller);
+	white-space: nowrap;
+	cursor: pointer;
+}
+
+.ptb-fbtn-icon {
+	display: flex;
+}
+
+.ptb-fbtn-icon .svg-icon {
+	width: 13px;
+	height: 13px;
+}
+
+.ptb-fop,
+.ptb-fval,
+.ptb-fsearch {
+	width: 100%;
+	font-size: var(--font-ui-smaller);
+}
+
+.ptb-fcond {
+	display: flex;
+	flex-direction: column;
+	gap: 4px;
+}
+
+.ptb-flistwrap {
+	display: flex;
+	flex-direction: column;
+	gap: 4px;
+}
+
+.ptb-flist {
+	display: flex;
+	flex-direction: column;
+	max-height: 190px;
+	overflow-y: auto;
+	padding: 2px;
+	background-color: var(--background-primary);
+	border: 1px solid var(--background-modifier-border);
+	border-radius: 4px;
+}
+
+.ptb-fitem {
+	display: flex;
+	gap: 6px;
+	align-items: center;
+	padding: 2px 4px;
+	border-radius: 3px;
+	cursor: pointer;
+}
+
+.ptb-fitem:hover {
+	background-color: var(--background-modifier-hover);
+}
+
+.ptb-fitem input {
+	flex: none;
+	margin: 0;
+}
+
+/* the value fills the row and the count sits against the right edge, so a long
+   value truncates rather than pushing its own count out of sight */
+.ptb-fitem-t {
+	flex: 1;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.ptb-fitem-n {
+	flex: none;
+	color: var(--text-faint);
+	font-size: var(--font-ui-smaller);
+}
+
+.ptb-fall {
+	border-bottom: 1px solid var(--background-modifier-border);
+	border-radius: 0;
+	margin-bottom: 2px;
+}
+
+.ptb-ffoot {
+	display: flex;
+	gap: 4px;
+}
+
+.ptb-fhide,
+.ptb-fgone {
+	display: none;
+}
+
+/* the This-table toggles in the panel show the effective state. Six flags
+   don't fit one line in a sidebar, a 3-up grid keeps them readable. */
+.ptb-tflagrow {
+	display: grid;
+	grid-template-columns: 1fr 1fr 1fr;
+	gap: 3px;
+}
+
+button.ptb-tflag {
+	font-size: 12px;
+}
+
+button.ptb-tflag.is-active {
+	background: var(--background-modifier-hover);
+	box-shadow: inset 0 0 0 1.5px var(--interactive-accent);
+}
+
+/* a dot marks a stored per-table override (vs following the global default) */
+button.ptb-tflag.ptb-override::after {
+	content: "•";
+	margin-left: 3px;
+	color: var(--interactive-accent);
+}
+
+.ptb-iconrow {
+	display: flex;
+	gap: 3px;
+	align-items: center;
+}
+
+button.ptb-iconbtn {
+	height: 28px;
+	min-width: 28px;
+	flex: 1;
+	padding: 0 6px;
+	border-radius: 6px;
+	background: transparent;
+	border: none;
+	box-shadow: none;
+	color: var(--text-normal);
+	cursor: pointer;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	font-size: 11.5px;
+	font-weight: 600;
+}
+
+button.ptb-iconbtn:hover {
+	background: var(--background-modifier-hover);
+}
+
+button.ptb-iconbtn svg {
+	width: 14px;
+	height: 14px;
+}
+
+.ptb-vsep {
+	width: 1px;
+	height: 16px;
+	background: var(--background-modifier-border);
+	margin: 0 2px;
+}
+
+/* the Format cells… opener is a labeled button under the quick chips so it
+   reads as "opens the full dialog", not another one-click format apply */
+button.ptb-fmtcells {
+	width: 100%;
+	margin-top: 5px;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	gap: 6px;
+}
+
+button.ptb-fmtcells .ptb-btnic {
+	display: inline-flex;
+}
+
+button.ptb-fmtcells .ptb-btnic svg {
+	width: 13px;
+	height: 13px;
+}
+
+.ptb-datagrid {
+	display: grid;
+	grid-template-columns: 1fr 1fr;
+	gap: 5px;
+}
+
+button.ptb-databtn {
+	height: auto;
+	padding: 6px 8px;
+	border-radius: 7px;
+	border: 1px solid var(--background-modifier-border);
+	background: var(--background-primary);
+	box-shadow: none;
+	font-size: 12px;
+	font-weight: 500;
+	color: var(--text-normal);
+	cursor: pointer;
+}
+
+button.ptb-databtn:hover {
+	background: var(--background-modifier-hover);
+}
+
+.ptb-csv-input {
+	width: 100%;
+	min-height: 180px;
+	font-family: var(--font-monospace);
+	font-size: 12px;
+}
+
+.ptb-modal-btns {
+	display: flex;
+	justify-content: flex-end;
+	gap: 8px;
+	margin-top: 12px;
+}
+
+/* holds a button at the far end of the row, away from the confirm/cancel pair */
+.ptb-modal-btns .ptb-modal-far {
+	margin-right: auto;
+}
+
+/* two short fields and three buttons: sized to that, not to the reading pane */
+.ptb-linkmodal {
+	max-width: 480px;
+}
+
+.ptb-fields {
+	display: grid;
+	grid-template-columns: auto 1fr;
+	align-items: center;
+	gap: 8px 10px;
+}
+
+.ptb-fields label {
+	color: var(--text-muted);
+	font-size: 12.5px;
+	white-space: nowrap;
+}
+
+.ptb-fields input {
+	width: 100%;
+}
+
+.ptb-modal-desc {
+	color: var(--text-muted);
+	font-size: 12.5px;
+}
+
+/* live-calc cells get a subtle dotted underline as an affordance
+   (data-sum and span.ptb-sum are older markup formats, still honored) */
+span.ptb[data-calc],
+span.ptb[data-sum],
+span.ptb-sum {
+	border-bottom: 1px dotted var(--text-faint);
+}
+
+/* colors painted onto cell content while its hidden wrapper is being edited */
+.ptb-live {
+	border-radius: 3px;
+	padding: 0 2px;
+}
+
+/* ---------- targeted cell (Reading view) ---------- */
+
+.ptb-target {
+	outline: 2px solid var(--interactive-accent);
+	outline-offset: -2px;
+}
+
+/* ---------- Format cells modal ---------- */
+
+/* floating tool window: dragged by its title, backdrop is click-through */
+.ptb-fmt-grab {
+	cursor: grab;
+	user-select: none;
+}
+
+/* The backdrop stays in the DOM, because Obsidian hangs Escape and focus
+   handling off it, but it must neither dim the table being edited nor swallow
+   clicks meant for it. */
+.ptb-fmt-backdrop {
+	opacity: 0;
+	pointer-events: none;
+}
+
+/* The container fills the window, so leaving it clickable would make the whole
+   workspace inert while a floating dialog is open. The dialog takes its own
+   events back below. */
+.ptb-fmt-host {
+	pointer-events: none;
+}
+
+/* with no dimmed backdrop, floating dialogs need a stronger lift off the page */
+.modal.ptb-fmt-floating {
+	box-shadow: var(--shadow-l), 0 0 0 1px var(--background-modifier-border-hover);
+	pointer-events: auto;
+}
+
+/* Added the moment the dialog is given coordinates, which is when it stops
+   being centered by the modal container and starts carrying its own position.
+   The coordinates themselves are measured, so they stay inline. */
+.modal.ptb-fmt-placed {
+	position: fixed;
+	margin: 0;
+}
+
+/* every format tab reserves the same space so the dialog never jumps */
+.ptb-fmt-opts {
+	min-height: 214px;
+}
+
+input.ptb-fmt-custom {
+	width: 72px;
+	height: auto;
+	font-size: 12px;
+	padding: 4px 8px;
+}
+
+.ptb-fmt-sticky {
+	display: flex;
+	align-items: center;
+	gap: 7px;
+	min-height: 22px;
+	margin-top: 6px;
+	font-size: 12.5px;
+	color: var(--text-muted);
+}
+
+.ptb-fmt-sticky label {
+	cursor: pointer;
+}
+
+.ptb-fmt-sample {
+	font-size: 16px;
+	text-align: center;
+	padding: 10px 8px;
+	margin: 10px 0 4px;
+	border: 1px solid var(--background-modifier-border);
+	border-radius: 6px;
+	background: var(--background-secondary);
+	font-variant-numeric: tabular-nums;
+}
+
+.ptb-fmt-sample.is-red {
+	color: #f00;
+}
+
+.ptb-fmt-chips {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 6px;
+	margin: 2px 0 8px;
+}
+
+button.ptb-fmt-chip {
+	font-size: 12px;
+	height: auto;
+	padding: 4px 10px;
+	background: var(--background-primary);
+	color: var(--text-normal);
+	border: 1px solid var(--background-modifier-border);
+	border-radius: 5px;
+	box-shadow: none;
+	cursor: pointer;
+	font-variant-numeric: tabular-nums;
+}
+
+button.ptb-fmt-chip:hover {
+	border-color: var(--interactive-accent);
+}
+
+/* inset ring keeps the chip's own text color (red negatives) readable when selected */
+button.ptb-fmt-chip.is-active {
+	border-color: var(--interactive-accent);
+	box-shadow: 0 0 0 1px var(--interactive-accent) inset;
+}
+
+button.ptb-fmt-chip.is-red {
+	color: #f00;
+}
+
+/* ---------- fallback fill ----------
+   The plugin normally copies the span's background onto the <td> itself
+   ("lift", marked data-lifted). Until that runs, stretch the span to cover
+   the cell padding so there is no unpainted gutter. */
+
+td > span.ptb[style*="background"]:not([data-lifted]):not(.ptb-hl),
+th > span.ptb[style*="background"]:not([data-lifted]):not(.ptb-hl),
+td > span.ptb-fill:not([data-lifted]),
+th > span.ptb-fill:not([data-lifted]) {
+	display: block;
+	margin: calc(-1 * var(--table-cell-vertical-padding, var(--size-2-2, 4px)))
+		calc(-1 * var(--table-cell-horizontal-padding, var(--size-4-2, 8px)));
+	padding: var(--table-cell-vertical-padding, var(--size-2-2, 4px))
+		var(--table-cell-horizontal-padding, var(--size-4-2, 8px));
+}
+
+/* ---------- cell reference guides (column letters + row numbers) ----------
+   Real elements rather than ::before counters, because a guide is a control:
+   pressing a letter selects its column, a number its row, and the corner box
+   the whole table, with a drag along the rail taking the span. Their text is
+   drawn from a data attribute, so it never joins the cell's textContent, which
+   the click paths match against the note before they edit a line. Which tables
+   get them is decided in the DOM sweep, which paints .ptb-guided. */
+
+.markdown-rendered table.ptb-guided,
+.cm-table-widget table.ptb-guided {
+	margin-left: 26px;
+}
+
+/* The rails are chrome, not table, so they take a spreadsheet's flat gray and
+   are divided from each other and from the grid by a line one step further
+   along. Both come from the theme's own base ramp, which inverts with the
+   theme, so this reads as a gray header in light mode and a raised one in dark
+   rather than being pinned to a light-mode hex. The named fallbacks cover a
+   theme that publishes no ramp. */
+.ptb-guide {
+	--ptb-guide-h: 12px;
+	box-sizing: border-box;
+	display: flex;
+	align-items: center;
+	cursor: pointer;
+	font-size: 9px;
+	font-weight: 500;
+	line-height: 1;
+	color: var(--text-muted);
+	background-color: var(--color-base-30, var(--background-secondary));
+	border-right: 1px solid var(--background-modifier-border-hover, var(--background-modifier-border));
+	border-bottom: 1px solid var(--background-modifier-border-hover, var(--background-modifier-border));
+	-webkit-user-select: none;
+	user-select: none;
+}
+
+/* the letter sits in the flow at the top of the header cell, so it is exactly
+   as wide as the column it labels however that column is later resized */
+.ptb-gcol {
+	height: var(--ptb-guide-h);
+	justify-content: center;
+	letter-spacing: 0.04em;
+}
+
+/* The number sits in the margin the table leaves for it, beside its row.
+   Live Preview puts Obsidian's own row grip in that same margin, invisible
+   until hovered; the z-index puts the number in front of it, so this strip
+   selects the row the way a spreadsheet's does rather than offering to move
+   it. The grip is still there past the number's right edge, and every move is
+   in the right-click menu regardless. */
+.ptb-grow {
+	position: absolute;
+	top: 0;
+	bottom: 0;
+	left: -26px;
+	width: 26px;
+	z-index: 3;
+	justify-content: flex-end;
+	padding-right: 5px;
+}
+
+/* row 1 is the header row, whose cell carries the letter strip above it */
+.ptb-grow[data-i="0"] {
+	top: var(--ptb-guide-h);
+}
+
+.ptb-gall {
+	position: absolute;
+	top: 0;
+	left: -26px;
+	width: 26px;
+	height: var(--ptb-guide-h);
+	z-index: 3;
+}
+
+/* fingers need more than a 12px strip to land on */
+body.is-mobile .ptb-guide {
+	--ptb-guide-h: 18px;
+}
+
+.ptb-gcol::before,
+.ptb-grow::before {
+	content: attr(data-l);
+}
+
+/* one more step along the same ramp, so a hovered guide darkens in light mode
+   and lightens in dark, and the state rules below still outrank it */
+.ptb-guide:hover {
+	color: var(--text-normal);
+	background-color: var(--color-base-35, var(--background-modifier-border));
+}
+
+/* The rail crossed by a selection is washed with the accent, the rail it was
+   taken from goes solid: the difference a spreadsheet draws too. The wash is an
+   image rather than a color so it composites over the gray instead of replacing
+   it, which is what keeps it reading as the same rail. */
+.ptb-guide.is-active {
+	color: var(--text-normal);
+	background-image: linear-gradient(
+		var(--background-modifier-active-hover),
+		var(--background-modifier-active-hover)
+	);
+}
+
+.ptb-guide.is-lead {
+	color: var(--text-on-accent);
+	background-color: var(--interactive-accent);
+	background-image: none;
+}
+
+/* The number is positioned against the cell it sits in, and against the row if
+   a theme leaves that cell static. A sticky header th outspecifies the cell
+   rule and keeps `position: sticky`, which is itself a containing block, so the
+   number rides along there too. All three resolve to the same left edge. */
+:is(.markdown-rendered, .cm-table-widget) table.ptb-guided tr:first-child,
+:is(.markdown-rendered, .cm-table-widget) table.ptb-guided tr > *:first-child {
+	position: relative;
+}
+
+/* ---------- the fill handle ----------
+   The small square on the corner of the selection. It sits proud of the cell so
+   it reads as a grip rather than as content, and above the selection overlay
+   Obsidian paints on a selected cell. */
+
+.ptb-fh {
+	position: absolute;
+	right: -3px;
+	bottom: -3px;
+	width: 7px;
+	height: 7px;
+	z-index: 4;
+	background-color: var(--interactive-accent);
+	border: 1px solid var(--background-primary);
+	border-radius: 1px;
+	cursor: crosshair;
+}
+
+.ptb-fh:hover {
+	transform: scale(1.3);
+}
+
+/* the cells the drag would write, outlined rather than filled so whatever
+   colors they already carry still read through */
+.ptb-fh-to {
+	outline: 1px dashed var(--text-muted);
+	outline-offset: -1px;
+}
+
+/* the value that will land where the pointer is, which is the part that makes
+   the rest of the gesture legible */
+.ptb-fh-tip {
+	position: fixed;
+	z-index: var(--layer-tooltip, 1000);
+	display: none;
+	padding: 2px 6px;
+	border: 1px solid var(--background-modifier-border);
+	border-radius: var(--radius-s, 4px);
+	background-color: var(--background-primary);
+	box-shadow: var(--shadow-s);
+	color: var(--text-normal);
+	font-size: 12px;
+	white-space: nowrap;
+	pointer-events: none;
+}
+
+.ptb-fh-tip.is-shown {
+	display: block;
+}
+
+/* Cells of a selection the plugin made itself, on the path where Obsidian's own
+   table selection could not be driven. Painted as an image so a cell's own fill
+   still shows through underneath instead of being replaced by the tint. Two
+   layers: the selection color a theme sets, over a floor that keeps the block
+   visible where that color is deliberately transparent. */
+.ptb-sel {
+	background-image:
+		linear-gradient(var(--text-selection), var(--text-selection)),
+		linear-gradient(var(--background-modifier-active-hover), var(--background-modifier-active-hover));
+}
+
+/* ---------- cell borders ----------
+   Edges live in the span's data-b ("tblr", uppercase = thick), which the DOM
+   sweep mirrors onto the cell as data-ptb-b so these rules can match the cell
+   directly instead of matching the parent by its contents, which invalidates styles up
+   the tree on every descendant change. Attribute matching is case-sensitive, so
+   "t" and "T" select thin vs thick independently. */
+
+.markdown-rendered :is(td, th)[data-ptb-b*="t"],
+.cm-table-widget :is(td, th)[data-ptb-b*="t"] {
+	border-top: 1px solid var(--text-normal);
+}
+
+.markdown-rendered :is(td, th)[data-ptb-b*="b"],
+.cm-table-widget :is(td, th)[data-ptb-b*="b"] {
+	border-bottom: 1px solid var(--text-normal);
+}
+
+.markdown-rendered :is(td, th)[data-ptb-b*="l"],
+.cm-table-widget :is(td, th)[data-ptb-b*="l"] {
+	border-left: 1px solid var(--text-normal);
+}
+
+.markdown-rendered :is(td, th)[data-ptb-b*="r"],
+.cm-table-widget :is(td, th)[data-ptb-b*="r"] {
+	border-right: 1px solid var(--text-normal);
+}
+
+.markdown-rendered :is(td, th)[data-ptb-b*="T"],
+.cm-table-widget :is(td, th)[data-ptb-b*="T"] {
+	border-top: 2.5px solid var(--text-normal);
+}
+
+.markdown-rendered :is(td, th)[data-ptb-b*="B"],
+.cm-table-widget :is(td, th)[data-ptb-b*="B"] {
+	border-bottom: 2.5px solid var(--text-normal);
+}
+
+.markdown-rendered :is(td, th)[data-ptb-b*="L"],
+.cm-table-widget :is(td, th)[data-ptb-b*="L"] {
+	border-left: 2.5px solid var(--text-normal);
+}
+
+.markdown-rendered :is(td, th)[data-ptb-b*="R"],
+.cm-table-widget :is(td, th)[data-ptb-b*="R"] {
+	border-right: 2.5px solid var(--text-normal);
+}
+
+/* ---------- text highlight (paints just the text, never lifted to the cell) ---------- */
+
+span.ptb-hl {
+	border-radius: 3px;
+	padding: 0 3px;
+	/* box-decoration-break: clone would round and pad each line fragment when a
+	   highlight wraps, but the directory flags the feature in either form, so it
+	   is gone. The cost is only visible on a highlight that spans lines inside
+	   one cell, where the padding lands at the ends rather than on each row. */
+}
+
+/* ---------- in-cell checkboxes rendered from [ ] / [x] ---------- */
+
+input.ptb-cbx {
+	width: 14px;
+	height: 14px;
+	margin: 0 5px 0 0;
+	vertical-align: middle;
+	accent-color: var(--interactive-accent);
+	cursor: pointer;
+}
+
+/* ---------- auto-fit width measurement ---------- */
+
+/* Momentary class applied by Auto-fit: every column shrink-wraps its widest
+   unwrapped content so the JS can read natural column widths off the first
+   row. The class is on and off again within one task, so it never paints.
+   No override flag needed: the only thing these had to beat was the plugin's own
+   inline widths, and measureColumnWidths lifts those off for the duration. */
+table.ptb-measure {
+	table-layout: auto;
+	width: max-content;
+	max-width: none;
+}
+
+table.ptb-measure :is(td, th) {
+	width: auto;
+	min-width: 0;
+	max-width: none;
+	white-space: nowrap;
+}
+
+/* The funnel's reserved padding is deliberately left in during measurement: a
+   header auto-fitted to its text alone would have the button sitting on top of
+   the last letter. */
+
+/* ---------- settings tab (tabs + search) ---------- */
+
+/* the masthead above the section list: what this is and which build is running.
+   In the declarative tab it fills an emptied setting row, which is why the
+   display is reset; in the fallback it is a plain div and finds its own padding. */
+.ptb-about {
+	display: block;
+}
+
+.ptb-about-standalone {
+	padding: 2px 0 12px;
+}
+
+.ptb-about-head {
+	display: flex;
+	align-items: baseline;
+	gap: 8px;
+}
+
+.ptb-about-name {
+	font-weight: 600;
+	color: var(--text-normal);
+}
+
+.ptb-about-version {
+	font-size: var(--font-ui-smaller);
+	color: var(--text-muted);
+	background: var(--background-modifier-hover);
+	border-radius: 4px;
+	padding: 1px 6px;
+}
+
+/* the support line under the masthead: the description's muted weight, with
+   air above it so it reads as an aside rather than a second sentence of the
+   description */
+.ptb-about-support {
+	margin-top: 8px;
+	font-size: var(--font-ui-smaller);
+	color: var(--text-muted);
+	line-height: 1.5;
+}
+
+.ptb-about-desc {
+	margin-top: 4px;
+	font-size: var(--font-ui-smaller);
+	color: var(--text-muted);
+}
+
+.ptb-settings-search {
+	margin: 4px 0 10px;
+}
+
+.ptb-settings-search-input {
+	width: 100%;
+}
+
+.ptb-settings-tabs {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 2px;
+	margin: 2px 0 18px;
+	border-bottom: 1px solid var(--background-modifier-border);
+}
+
+/* the compound selector outranks Obsidian's own settings-area button chrome
+   (a .vertical-tab-content button rule) so the tabs render flat, not as boxes */
+.ptb-settings-tabs button.ptb-settings-tab,
+.ptb-settings-tabs button.ptb-settings-tab:hover,
+.ptb-settings-tabs button.ptb-settings-tab:focus,
+.ptb-settings-tabs button.ptb-settings-tab:focus-visible,
+.ptb-settings-tabs button.ptb-settings-tab:active {
+	background: transparent;
+	border: none;
+	border-radius: 0;
+	box-shadow: none;
+	outline: none;
+	margin: 0 0 -1px 0;
+	padding: 7px 14px;
+	color: var(--text-muted);
+	font-size: var(--font-ui-small);
+	font-weight: var(--font-medium);
+	border-bottom: 2px solid transparent;
+	cursor: default;
+	transition: color 120ms ease, border-color 120ms ease;
+}
+
+.ptb-settings-tabs button.ptb-settings-tab:hover {
+	color: var(--text-normal);
+	border-bottom-color: var(--background-modifier-border-hover);
+}
+
+.ptb-settings-tabs button.ptb-settings-tab.is-active {
+	color: var(--text-accent);
+	font-weight: var(--font-semibold);
+	border-bottom-color: var(--interactive-accent);
+}
+
+/* the first heading inside a tab does not need its big top border */
+.ptb-settings-section:first-child .setting-item-heading {
+	border-top: none;
+	padding-top: 0;
+}
+
+/* the little hoverable "what does this do" icon after a setting's name */
+.ptb-setting-help {
+	display: inline-flex;
+	margin-left: 6px;
+	vertical-align: -3px;
+	color: var(--text-faint);
+}
+
+.ptb-setting-help:hover {
+	color: var(--text-muted);
+}
+
+.ptb-setting-help .svg-icon {
+	width: 14px;
+	height: 14px;
+}
+
+/* the help popover: a soft theme-colored card instead of the native black
+   tooltip; shows instantly on hover, and a click pins it open */
+.ptb-help-pop {
+	position: fixed;
+	z-index: var(--layer-tooltip);
+	max-width: 340px;
+	padding: 8px 11px;
+	background: var(--background-primary);
+	border: 1px solid var(--background-modifier-border);
+	border-radius: 8px;
+	box-shadow: var(--shadow-s);
+	color: var(--text-muted);
+	font-size: var(--font-ui-small);
+	line-height: 1.45;
+}
+/* ---------------- notices in a light theme ----------------
+   Obsidian paints every notice as a near-black slab. In a dark theme that is
+   just the UI; in a light one it reads as an error box, whatever it says, and
+   a progress count or a to-do total is not an error. Same shape and position,
+   the theme's own surface colors. A notice carrying .pw-self-styled brings its
+   own card (Power Desk's meeting reminder) and is left alone. */
+
+body.theme-light .notice:not(.pw-self-styled) {
+	background: var(--background-primary);
+	color: var(--text-normal);
+	border: 1px solid var(--background-modifier-border);
+	box-shadow: 0 6px 22px rgba(0, 0, 0, 0.14);
+}
+
+body.theme-light .notice:not(.pw-self-styled) a {
+	color: var(--text-accent);
+}
+
+/* ---------- the table bar: formatting and formula, docked over the table ----
+   Mounted before .view-content, so it sits under whatever toolbar the editor
+   already has there. The panel's own sections are reused verbatim and this
+   turns their vertical stack into two rows: controls, then the formula. */
+
+.ptb-tablebar {
+	flex: 0 0 auto;
+	padding: 4px 10px 5px;
+	background-color: var(--background-primary);
+	border-bottom: 1px solid var(--background-modifier-border);
+}
+
+.ptb-bar {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 3px;
+}
+
+/* the formula takes the whole second row, the way a spreadsheet stacks it */
+.ptb-bar .ptb-fx {
+	order: 2;
+	flex: 1 0 100%;
+	margin: 3px 0 0;
+}
+
+.ptb-bar .ptb-refchip {
+	margin: 0 2px 0 0;
+}
+
+/* groups sit inline instead of stacking, with a hairline between them */
+.ptb-bar .ptb-iconrow,
+.ptb-bar .ptb-modes {
+	display: flex;
+	align-items: center;
+	gap: 2px;
+	width: auto;
+	margin: 0;
+	padding: 0 5px;
+	border: none;
+	border-right: 1px solid var(--background-modifier-border);
+	background: none;
+}
+
+.ptb-bar > :first-child {
+	padding-left: 0;
+}
+
+/* Apply-to reads as a segmented control in the panel; here it is three buttons */
+.ptb-bar .ptb-mode {
+	height: 24px;
+	padding: 0 8px;
+	font-size: 11px;
+	white-space: nowrap;
+}
+
+.ptb-bar .ptb-fmtcells {
+	width: auto;
+	height: 24px;
+	margin: 0 0 0 5px;
+	padding: 0 8px;
+	font-size: 11px;
+}
+
+.ptb-bar .ptb-vsep {
+	width: 1px;
+	height: 16px;
+	margin: 0 6px;
+	background-color: var(--background-modifier-border);
+}
+
+/* colors live behind one button up here: a three-row swatch grid is a panel
+   control, not a toolbar one */
+.ptb-colorwrap {
+	position: relative;
+	display: flex;
+	align-items: center;
+	padding: 0 5px;
+	border-right: 1px solid var(--background-modifier-border);
+}
+
+.ptb-colorpop {
+	display: none;
+	position: absolute;
+	top: calc(100% + 4px);
+	left: 0;
+	z-index: var(--layer-popover, 999);
+	width: 248px;
+	padding: 8px;
+	background-color: var(--background-primary);
+	border: 1px solid var(--background-modifier-border);
+	border-radius: 8px;
+	box-shadow: 0 6px 18px rgba(0, 0, 0, 0.22);
+}
+
+.ptb-colorpop.is-open {
+	display: block;
+}
+
+.ptb-colorpop .ptb-modes {
+	width: 100%;
+}
+
+/* phones keep everything in the panel, so the bar never costs them two rows */
+.is-phone .ptb-tablebar {
+	display: none;
+}
+
+/* split buttons: an icon, a label, and a chevron that says it opens a menu.
+   Two of these stand in for eight, which is what keeps the bar usable when the
+   pane is narrow. */
+button.ptb-dropbtn {
+	display: flex;
+	align-items: center;
+	gap: 5px;
+	/* .ptb-iconbtn carries flex: 1 so icon buttons share a row evenly; a split
+	   button is as wide as its label and no wider, or it eats the bar */
+	flex: 0 0 auto;
+	width: auto;
+	min-width: 0;
+	height: 26px;
+	padding: 0 5px;
+	font-size: 11px;
+	white-space: nowrap;
+}
+
+.ptb-droplabel {
+	line-height: 1;
+}
+
+.ptb-dropcaret {
+	display: flex;
+	align-items: center;
+	opacity: 0.55;
+}
+
+.ptb-dropcaret svg {
+	width: 10px;
+	height: 10px;
+}
+
+.ptb-dropbtn .ptb-btnic svg {
+	width: 13px;
+	height: 13px;
+}
+
+/* a dropdown with no label is standing in for the icon buttons beside it, so
+   its icon carries their weight rather than a label's */
+.ptb-dropbtn.ptb-dropicon .ptb-btnic svg {
+	width: 14px;
+	height: 14px;
+}
+
+/* a labelled button sitting among icon buttons needs a touch more breathing
+   room than the 2px gap they share */
+.ptb-bar .ptb-iconrow button.ptb-dropbtn {
+	margin: 0 1px;
+}
+
+/* what the panel used to say under its title, kept where a spreadsheet keeps
+   it: the far end of the formula row */
+.ptb-barsummary {
+	flex: 0 0 auto;
+	margin: 0 0 0 6px;
+	color: var(--text-muted);
+	font-size: 11.5px;
+	white-space: nowrap;
+}
+
+/* Narrow panes: let a group's buttons wrap onto another line instead of
+   running off the edge, which silently hid the last three menus. */
+.ptb-bar .ptb-iconrow,
+.ptb-bar .ptb-modes {
+	flex-wrap: wrap;
+	min-width: 0;
+}
+
+.ptb-tablebar {
+	overflow: visible;
+}
+
+/* Double edges. "=b" still contains "b", so the thin rule above matches first
+   and these only have to override the style and width; they sit after it in the
+   file for exactly that reason. 3px is the least that renders as two lines. */
+.markdown-rendered :is(td, th)[data-ptb-b*="=t"],
+.cm-table-widget :is(td, th)[data-ptb-b*="=t"] {
+	border-top: 3px double var(--text-normal);
+}
+
+.markdown-rendered :is(td, th)[data-ptb-b*="=b"],
+.cm-table-widget :is(td, th)[data-ptb-b*="=b"] {
+	border-bottom: 3px double var(--text-normal);
+}
+
+.markdown-rendered :is(td, th)[data-ptb-b*="=l"],
+.cm-table-widget :is(td, th)[data-ptb-b*="=l"] {
+	border-left: 3px double var(--text-normal);
+}
+
+.markdown-rendered :is(td, th)[data-ptb-b*="=r"],
+.cm-table-widget :is(td, th)[data-ptb-b*="=r"] {
+	border-right: 3px double var(--text-normal);
+}
+
+/* Dashed and dotted edges, and the pen colours. Same trick as the doubles: the
+   marked form still contains the edge letter, so the rule that paints that edge
+   matches first and these only override style, width, or colour. */
+.markdown-rendered :is(td, th)[data-ptb-b*="~t"],
+.cm-table-widget :is(td, th)[data-ptb-b*="~t"] { border-top-style: dashed; }
+.markdown-rendered :is(td, th)[data-ptb-b*="~b"],
+.cm-table-widget :is(td, th)[data-ptb-b*="~b"] { border-bottom-style: dashed; }
+.markdown-rendered :is(td, th)[data-ptb-b*="~l"],
+.cm-table-widget :is(td, th)[data-ptb-b*="~l"] { border-left-style: dashed; }
+.markdown-rendered :is(td, th)[data-ptb-b*="~r"],
+.cm-table-widget :is(td, th)[data-ptb-b*="~r"] { border-right-style: dashed; }
+
+.markdown-rendered :is(td, th)[data-ptb-b*=".t"],
+.cm-table-widget :is(td, th)[data-ptb-b*=".t"] { border-top-style: dotted; }
+.markdown-rendered :is(td, th)[data-ptb-b*=".b"],
+.cm-table-widget :is(td, th)[data-ptb-b*=".b"] { border-bottom-style: dotted; }
+.markdown-rendered :is(td, th)[data-ptb-b*=".l"],
+.cm-table-widget :is(td, th)[data-ptb-b*=".l"] { border-left-style: dotted; }
+.markdown-rendered :is(td, th)[data-ptb-b*=".r"],
+.cm-table-widget :is(td, th)[data-ptb-b*=".r"] { border-right-style: dotted; }
+
+.markdown-rendered :is(td, th)[data-ptb-b*="#red"],
+.cm-table-widget :is(td, th)[data-ptb-b*="#red"] { border-color: var(--color-red, #e93147); }
+.markdown-rendered :is(td, th)[data-ptb-b*="#orange"],
+.cm-table-widget :is(td, th)[data-ptb-b*="#orange"] { border-color: var(--color-orange, #ec7500); }
+.markdown-rendered :is(td, th)[data-ptb-b*="#yellow"],
+.cm-table-widget :is(td, th)[data-ptb-b*="#yellow"] { border-color: var(--color-yellow, #e0ac00); }
+.markdown-rendered :is(td, th)[data-ptb-b*="#green"],
+.cm-table-widget :is(td, th)[data-ptb-b*="#green"] { border-color: var(--color-green, #08b94e); }
+.markdown-rendered :is(td, th)[data-ptb-b*="#blue"],
+.cm-table-widget :is(td, th)[data-ptb-b*="#blue"] { border-color: var(--color-blue, #086ddd); }
+.markdown-rendered :is(td, th)[data-ptb-b*="#purple"],
+.cm-table-widget :is(td, th)[data-ptb-b*="#purple"] { border-color: var(--color-purple, #7852ee); }
+.markdown-rendered :is(td, th)[data-ptb-b*="#grey"],
+.cm-table-widget :is(td, th)[data-ptb-b*="#grey"] { border-color: var(--text-faint); }
+
+/* the pen is armed: the table says so, and the pointer says what it will do */
+/* ---------- format painter ---------- */
+
+/* The brush is a modal tool like the pen, so it advertises itself the same way:
+   a body class drives both the button's state and the cursor over cells. Before
+   this the brush looked identical loaded or not, which is why a painter that
+   fired once and quietly disarmed read as "it only works one time". */
+body.ptb-painting .ptb-paintbtn {
+	color: var(--text-on-accent);
+	background: var(--interactive-accent);
+}
+
+/* Locked adds a ring rather than a different fill: it should read as "the same
+   tool, still held" instead of as a different button. */
+body.ptb-painting-locked .ptb-paintbtn {
+	box-shadow: 0 0 0 2px var(--background-primary), 0 0 0 4px var(--interactive-accent);
+}
+
+/* copy, not crosshair: the pointer is about to apply a held look to whatever it
+   lands on, and the pen already owns crosshair for drawing borders */
+body.ptb-painting :is(.markdown-rendered, .cm-table-widget) table :is(td, th) {
+	cursor: copy;
+}
+
+body.ptb-drawing :is(.markdown-rendered, .cm-table-widget) table :is(td, th) {
+	cursor: crosshair;
+}
+
+body.ptb-drawing-erase :is(.markdown-rendered, .cm-table-widget) table :is(td, th) {
+	cursor: cell;
+}

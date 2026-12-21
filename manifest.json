@@ -1,0 +1,9 @@
+{
+	"id": "power-tables-enhanced",
+	"name": "Power Tables Enhanced",
+	"version": "1.0.0",
+	"minAppVersion": "1.7.2",
+	"description": "Spreadsheet-grade editing for plain Markdown tables: formulas, cross-table references, units, validation, conditional formats, charts, CSV/XLSX, and Japanese/English UI. Based on Power Tables.",
+	"author": "cozy51",
+	"isDesktopOnly": false
+}

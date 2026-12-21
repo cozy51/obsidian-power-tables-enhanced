@@ -1,0 +1,26 @@
+{
+	"name": "obsidian-power-tables-enhanced",
+	"version": "1.0.0",
+	"description": "Obsidian plugin: Power Tables Enhanced - spreadsheet features for plain Markdown tables",
+	"main": "main.js",
+	"type": "module",
+	"scripts": {
+		"dev": "node esbuild.config.mjs",
+		"build": "tsc -noEmit -skipLibCheck && node esbuild.config.mjs production",
+		"typecheck": "tsc -noEmit -skipLibCheck",
+		"test": "esbuild tests/run.ts --bundle --format=cjs --platform=node --outfile=tests.cjs && node tests.cjs"
+	},
+	"devDependencies": {
+		"@codemirror/state": "6.7.1",
+		"@codemirror/view": "6.43.6",
+		"@types/node": "20.19.43",
+		"esbuild": "0.21.5",
+		"obsidian": "1.13.1",
+		"tslib": "2.8.1",
+		"typescript": "5.9.3"
+	},
+	"license": "MIT",
+	"dependencies": {
+		"fflate": "^0.8.2"
+	}
+}
