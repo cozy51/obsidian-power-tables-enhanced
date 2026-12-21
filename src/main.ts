@@ -31,6 +31,7 @@ class Notice extends ObsidianNotice {
 }
 
 import { t as tr, storeLangSetting, LANG_STORAGE_KEY } from "./i18n";
+import { FN_SIGNATURES, fnDescription, activeCall, signatureParts } from "./enhanced/fnhelp";
 import { EnhancedFeatures, DEFAULT_ENHANCED, buildApi, type PowerTablesEnhancedApi } from "./enhanced/features";
 import { Facet, RangeSetBuilder, StateEffect } from "@codemirror/state";
 import { Decoration, DecorationSet, EditorView, ViewPlugin, ViewUpdate } from "@codemirror/view";
@@ -5541,6 +5542,8 @@ class PanelUI {
 	private fxTarget: CellTarget | null = null;
 	private fxLoaded = "";
 	private acEl!: HTMLElement;
+	/** Enhanced: argument guide for the function call around the caret. */
+	private argHintEl!: HTMLElement;
 	private acItems: string[] = [];
 	private acIndex = 0;
 	/** The table the formula bar was loaded from, captured while the editor
@@ -5586,6 +5589,30 @@ class PanelUI {
 		this.acItems = completionsAt(v, this.formulaInput.selectionStart ?? v.length);
 		this.acIndex = 0;
 		this.acRender();
+		this.argHintUpdate();
+	}
+
+	/** Excel's argument tooltip: the signature of the call the caret is in,
+	 *  the current argument in bold, and what the function does. */
+	private argHintUpdate() {
+		const el = this.argHintEl;
+		if (!el) return;
+		el.empty();
+		const v = this.formulaInput.value;
+		const call = v.startsWith("=") && !this.acItems.length ? activeCall(v, this.formulaInput.selectionStart ?? v.length) : null;
+		const parts = call ? signatureParts(call.name, call.arg) : null;
+		el.toggleClass("is-open", !!parts);
+		if (!parts || !call) return;
+		const sig = el.createDiv({ cls: "pte-fx-sig" });
+		sig.appendText(parts.head + "(");
+		parts.args.forEach((a, i) => {
+			if (i) sig.appendText(", ");
+			if (a.active) sig.createEl("strong", { text: a.text });
+			else sig.appendText(a.text);
+		});
+		sig.appendText(")");
+		const d = fnDescription(call.name);
+		if (d) el.createDiv({ cls: "pte-fx-desc", text: d });
 	}
 
 	private acRender() {
@@ -5593,6 +5620,9 @@ class PanelUI {
 		this.acEl.toggleClass("is-open", this.acItems.length > 0);
 		this.acItems.forEach((name, k) => {
 			const item = this.acEl.createDiv({ cls: "ptb-fx-ac-item", text: name });
+			const desc = fnDescription(name);
+			if (desc) item.createSpan({ cls: "pte-fx-ac-desc", text: desc });
+			if (FN_SIGNATURES[name]) item.setAttribute("title", FN_SIGNATURES[name]);
 			item.toggleClass("is-active", k === this.acIndex);
 			// mousedown, not click: preventDefault here keeps focus in the input
 			// so the blur handler cannot commit out from under the pick
@@ -5711,6 +5741,7 @@ class PanelUI {
 			attr: { type: "text", placeholder: tr("m.value_or_sum_b2_b4"), spellcheck: "false" },
 		});
 		this.acEl = fx.createDiv({ cls: "ptb-fx-ac" });
+		this.argHintEl = fx.createDiv({ cls: "pte-fx-hint" });
 		if (this.layout === "bar") this.summaryEl = fx.createDiv({ cls: "ptb-summary ptb-barsummary" });
 		this.formulaInput.addEventListener("keydown", (e) => {
 			// the suggestion list owns these keys while it is open
@@ -5747,6 +5778,9 @@ class PanelUI {
 			this.acUpdate();
 			this.markPointMode();
 		});
+		// arrows and clicks move the caret between arguments without input events
+		this.formulaInput.addEventListener("keyup", () => this.argHintUpdate());
+		this.formulaInput.addEventListener("click", () => this.argHintUpdate());
 		this.formulaInput.addEventListener("focus", () => {
 			// capture phase, so a click on a table cell is seen before it can
 			// move focus and fire the blur that commits
@@ -5756,6 +5790,7 @@ class PanelUI {
 		this.formulaInput.addEventListener("blur", () => {
 			document.removeEventListener("mousedown", this.onPointDown, true);
 			this.acClose();
+			this.argHintEl?.removeClass("is-open");
 			this.formulaInput.removeClass("is-pointing");
 			this.commitFx();
 		});

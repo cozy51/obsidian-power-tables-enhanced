@@ -759,7 +759,104 @@ var EN = {
   "x.note_theme_colors": "Theme colors could not be converted and were left out.",
   "x.note_validation": "Data validation was not imported.",
   "x.note_xref": "Formulas that refer to other tables or notes are exported as values.",
-  "x.report_intro": "Some features could not be carried over:"
+  "x.report_intro": "Some features could not be carried over:",
+  "f.ABS": "Absolute value.",
+  "f.ACOS": "Arccosine, in radians.",
+  "f.AND": "TRUE when every argument is true.",
+  "f.ASIN": "Arcsine, in radians.",
+  "f.ATAN": "Arctangent, in radians.",
+  "f.ATAN2": "Angle of the point (x, y) from the X axis, in radians.",
+  "f.AVERAGE": "Average of the numbers.",
+  "f.AVERAGEIF": "Average of the cells that meet a condition.",
+  "f.AVERAGEIFS": "Average of the cells that meet every condition.",
+  "f.AVG": "Same as AVERAGE.",
+  "f.CEILING": "Rounds up to the nearest multiple.",
+  "f.CONCAT": "Joins text.",
+  "f.COS": "Cosine of an angle in radians.",
+  "f.COUNT": "Counts the numbers.",
+  "f.COUNTA": "Counts the non-empty cells.",
+  "f.COUNTBLANK": "Counts the empty cells.",
+  "f.COUNTIF": "Counts the cells that meet a condition.",
+  "f.COUNTIFS": "Counts the cells that meet every condition.",
+  "f.DATE": "A date from year, month and day.",
+  "f.DAY": "Day of the month (1\u201331).",
+  "f.DAYS": "Days between two dates.",
+  "f.DEGREES": "Radians to degrees.",
+  "f.EDATE": "The date a number of months away.",
+  "f.EOMONTH": "Last day of the month a number of months away.",
+  "f.EXP": "e raised to a power.",
+  "f.FALSE": "The logical value FALSE.",
+  "f.FIND": "Position of text, case-sensitive.",
+  "f.FLOOR": "Rounds down to the nearest multiple.",
+  "f.HLOOKUP": "Looks across the first row and returns a value from a row below.",
+  "f.HOUR": "Hour of a time (0\u201323).",
+  "f.IF": "One value when the condition is true, another when false.",
+  "f.IFERROR": "A fallback when the value is an error.",
+  "f.IFS": "The value of the first true condition.",
+  "f.INDEX": "The value at a row and column of a range.",
+  "f.INT": "Rounds down to an integer.",
+  "f.LARGE": "The k-th largest value.",
+  "f.LEFT": "Characters from the start of text.",
+  "f.LEN": "Number of characters.",
+  "f.LN": "Natural logarithm.",
+  "f.LOG": "Logarithm (base 10 by default).",
+  "f.LOG10": "Base-10 logarithm.",
+  "f.LOWER": "Text in lowercase.",
+  "f.MATCH": "Position of a value in a range.",
+  "f.MAX": "Largest value.",
+  "f.MAXIFS": "Largest value among cells that meet every condition.",
+  "f.MEDIAN": "Median.",
+  "f.MID": "Characters from the middle of text.",
+  "f.MIN": "Smallest value.",
+  "f.MINIFS": "Smallest value among cells that meet every condition.",
+  "f.MINUTE": "Minute of a time (0\u201359).",
+  "f.MOD": "Remainder after division.",
+  "f.MONTH": "Month of a date (1\u201312).",
+  "f.NETWORKDAYS": "Working days between two dates (Mon\u2013Fri).",
+  "f.NOT": "Reverses TRUE and FALSE.",
+  "f.NOW": "The current date and time (updates on recalculation).",
+  "f.OR": "TRUE when any argument is true.",
+  "f.PI": "The number \u03C0.",
+  "f.POWER": "A number raised to a power.",
+  "f.PRODUCT": "Multiplies the numbers.",
+  "f.PROPER": "Capitalises each word.",
+  "f.RADIANS": "Degrees to radians.",
+  "f.RANK": "Rank of a number in a list.",
+  "f.REPT": "Repeats text.",
+  "f.RIGHT": "Characters from the end of text.",
+  "f.ROUND": "Rounds to a number of digits.",
+  "f.ROUNDDOWN": "Rounds toward zero.",
+  "f.ROUNDUP": "Rounds away from zero.",
+  "f.SEARCH": "Position of text, ignoring case.",
+  "f.SECOND": "Second of a time (0\u201359).",
+  "f.SIGN": "1, 0 or -1 by the sign of the number.",
+  "f.SIN": "Sine of an angle in radians.",
+  "f.SMALL": "The k-th smallest value.",
+  "f.SPARKLINE": "A small bar chart drawn with characters.",
+  "f.SQRT": "Square root.",
+  "f.STDEV": "Sample standard deviation.",
+  "f.STDEVP": "Population standard deviation.",
+  "f.SUBSTITUTE": "Replaces text.",
+  "f.SUBTOTAL": "A subtotal that skips rows hidden by a filter.",
+  "f.SUM": "Adds the numbers.",
+  "f.SUMIF": "Sum of the cells that meet a condition.",
+  "f.SUMIFS": "Sum of the cells that meet every condition.",
+  "f.SUMPRODUCT": "Sum of the products of matching cells.",
+  "f.SWITCH": "The result matching the expression's value.",
+  "f.TAN": "Tangent of an angle in radians.",
+  "f.TEXTJOIN": "Joins text with a delimiter.",
+  "f.TODAY": "Today's date (updates on recalculation).",
+  "f.TRIM": "Removes extra spaces.",
+  "f.TRUE": "The logical value TRUE.",
+  "f.UPPER": "Text in uppercase.",
+  "f.VALUE": "Text to a number.",
+  "f.VAR": "Sample variance.",
+  "f.VARP": "Population variance.",
+  "f.VLOOKUP": "Looks down the first column and returns a value from a column to the right.",
+  "f.WEEKDAY": "Day of the week as a number (1 = Sunday).",
+  "f.WORKDAY": "The date a number of working days away.",
+  "f.XLOOKUP": "Finds a value and returns the matching item from another range.",
+  "f.YEAR": "Year of a date."
 };
 
 // src/i18n/ja.ts
@@ -1497,7 +1594,104 @@ var JA = {
   "x.note_theme_colors": "\u30C6\u30FC\u30DE\u30AB\u30E9\u30FC\u306F\u5909\u63DB\u3067\u304D\u306A\u3044\u305F\u3081\u7701\u7565\u3055\u308C\u307E\u3057\u305F\u3002",
   "x.note_validation": "\u30C7\u30FC\u30BF\u306E\u5165\u529B\u898F\u5247\u306F\u8AAD\u307F\u8FBC\u307E\u308C\u307E\u305B\u3093\u3002",
   "x.note_xref": "\u4ED6\u306E\u8868\u3084\u30CE\u30FC\u30C8\u3092\u53C2\u7167\u3059\u308B\u6570\u5F0F\u306F\u5024\u3068\u3057\u3066\u66F8\u304D\u51FA\u3055\u308C\u307E\u3059\u3002",
-  "x.report_intro": "\u6B21\u306E\u6A5F\u80FD\u306F\u5F15\u304D\u7D99\u3052\u307E\u305B\u3093\u3067\u3057\u305F:"
+  "x.report_intro": "\u6B21\u306E\u6A5F\u80FD\u306F\u5F15\u304D\u7D99\u3052\u307E\u305B\u3093\u3067\u3057\u305F:",
+  "f.ABS": "\u7D76\u5BFE\u5024\u3092\u8FD4\u3057\u307E\u3059\u3002",
+  "f.ACOS": "\u9006\u4F59\u5F26\uFF08\u30A2\u30FC\u30AF\u30B3\u30B5\u30A4\u30F3\uFF09\u3092\u30E9\u30B8\u30A2\u30F3\u3067\u8FD4\u3057\u307E\u3059\u3002",
+  "f.AND": "\u3059\u3079\u3066\u306E\u5F15\u6570\u304C\u771F\u306E\u3068\u304D TRUE \u3092\u8FD4\u3057\u307E\u3059\u3002",
+  "f.ASIN": "\u9006\u6B63\u5F26\uFF08\u30A2\u30FC\u30AF\u30B5\u30A4\u30F3\uFF09\u3092\u30E9\u30B8\u30A2\u30F3\u3067\u8FD4\u3057\u307E\u3059\u3002",
+  "f.ATAN": "\u9006\u6B63\u63A5\uFF08\u30A2\u30FC\u30AF\u30BF\u30F3\u30B8\u30A7\u30F3\u30C8\uFF09\u3092\u30E9\u30B8\u30A2\u30F3\u3067\u8FD4\u3057\u307E\u3059\u3002",
+  "f.ATAN2": "\u70B9 (x, y) \u306E X \u8EF8\u304B\u3089\u306E\u89D2\u5EA6\u3092\u30E9\u30B8\u30A2\u30F3\u3067\u8FD4\u3057\u307E\u3059\u3002",
+  "f.AVERAGE": "\u6570\u5024\u306E\u5E73\u5747\u3092\u8FD4\u3057\u307E\u3059\u3002",
+  "f.AVERAGEIF": "\u6761\u4EF6\u306B\u4E00\u81F4\u3059\u308B\u30BB\u30EB\u306E\u5E73\u5747\u3092\u8FD4\u3057\u307E\u3059\u3002",
+  "f.AVERAGEIFS": "\u3059\u3079\u3066\u306E\u6761\u4EF6\u306B\u4E00\u81F4\u3059\u308B\u30BB\u30EB\u306E\u5E73\u5747\u3092\u8FD4\u3057\u307E\u3059\u3002",
+  "f.AVG": "AVERAGE \u3068\u540C\u3058\u3067\u3059\u3002",
+  "f.CEILING": "\u6307\u5B9A\u3057\u305F\u500D\u6570\u306B\u5207\u308A\u4E0A\u3052\u307E\u3059\u3002",
+  "f.CONCAT": "\u6587\u5B57\u5217\u3092\u9023\u7D50\u3057\u307E\u3059\u3002",
+  "f.COS": "\u89D2\u5EA6\uFF08\u30E9\u30B8\u30A2\u30F3\uFF09\u306E\u4F59\u5F26\uFF08\u30B3\u30B5\u30A4\u30F3\uFF09\u3092\u8FD4\u3057\u307E\u3059\u3002",
+  "f.COUNT": "\u6570\u5024\u306E\u500B\u6570\u3092\u6570\u3048\u307E\u3059\u3002",
+  "f.COUNTA": "\u7A7A\u767D\u3067\u306A\u3044\u30BB\u30EB\u306E\u500B\u6570\u3092\u6570\u3048\u307E\u3059\u3002",
+  "f.COUNTBLANK": "\u7A7A\u767D\u30BB\u30EB\u306E\u500B\u6570\u3092\u6570\u3048\u307E\u3059\u3002",
+  "f.COUNTIF": "\u6761\u4EF6\u306B\u4E00\u81F4\u3059\u308B\u30BB\u30EB\u306E\u500B\u6570\u3092\u6570\u3048\u307E\u3059\u3002",
+  "f.COUNTIFS": "\u3059\u3079\u3066\u306E\u6761\u4EF6\u306B\u4E00\u81F4\u3059\u308B\u30BB\u30EB\u306E\u500B\u6570\u3092\u6570\u3048\u307E\u3059\u3002",
+  "f.DATE": "\u5E74\u30FB\u6708\u30FB\u65E5\u304B\u3089\u65E5\u4ED8\u3092\u4F5C\u308A\u307E\u3059\u3002",
+  "f.DAY": "\u65E5\u4ED8\u306E\u65E5\uFF081\u301C31\uFF09\u3092\u8FD4\u3057\u307E\u3059\u3002",
+  "f.DAYS": "2 \u3064\u306E\u65E5\u4ED8\u306E\u9593\u306E\u65E5\u6570\u3092\u8FD4\u3057\u307E\u3059\u3002",
+  "f.DEGREES": "\u30E9\u30B8\u30A2\u30F3\u3092\u5EA6\u306B\u5909\u63DB\u3057\u307E\u3059\u3002",
+  "f.EDATE": "\u6307\u5B9A\u3057\u305F\u6708\u6570\u3060\u3051\u524D\u5F8C\u306E\u65E5\u4ED8\u3092\u8FD4\u3057\u307E\u3059\u3002",
+  "f.EOMONTH": "\u6307\u5B9A\u3057\u305F\u6708\u6570\u3060\u3051\u524D\u5F8C\u306E\u6708\u306E\u672B\u65E5\u3092\u8FD4\u3057\u307E\u3059\u3002",
+  "f.EXP": "e \u306E\u3079\u304D\u4E57\u3092\u8FD4\u3057\u307E\u3059\u3002",
+  "f.FALSE": "\u8AD6\u7406\u5024 FALSE \u3092\u8FD4\u3057\u307E\u3059\u3002",
+  "f.FIND": "\u6587\u5B57\u5217\u306E\u4F4D\u7F6E\u3092\u8FD4\u3057\u307E\u3059\uFF08\u5927\u6587\u5B57\u3068\u5C0F\u6587\u5B57\u3092\u533A\u5225\uFF09\u3002",
+  "f.FLOOR": "\u6307\u5B9A\u3057\u305F\u500D\u6570\u306B\u5207\u308A\u6368\u3066\u307E\u3059\u3002",
+  "f.HLOOKUP": "\u7BC4\u56F2\u306E\u5148\u982D\u884C\u3092\u6A2A\u65B9\u5411\u306B\u691C\u7D22\u3057\u3001\u6307\u5B9A\u884C\u306E\u5024\u3092\u8FD4\u3057\u307E\u3059\u3002",
+  "f.HOUR": "\u6642\u523B\u306E\u6642\uFF080\u301C23\uFF09\u3092\u8FD4\u3057\u307E\u3059\u3002",
+  "f.IF": "\u6761\u4EF6\u304C\u771F\u306A\u3089 1 \u3064\u76EE\u3001\u507D\u306A\u3089 2 \u3064\u76EE\u306E\u5024\u3092\u8FD4\u3057\u307E\u3059\u3002",
+  "f.IFERROR": "\u5024\u304C\u30A8\u30E9\u30FC\u306E\u3068\u304D\u4EE3\u308F\u308A\u306E\u5024\u3092\u8FD4\u3057\u307E\u3059\u3002",
+  "f.IFS": "\u6700\u521D\u306B\u771F\u306B\u306A\u3063\u305F\u6761\u4EF6\u306B\u5BFE\u5FDC\u3059\u308B\u5024\u3092\u8FD4\u3057\u307E\u3059\u3002",
+  "f.INDEX": "\u7BC4\u56F2\u5185\u306E\u6307\u5B9A\u3057\u305F\u884C\u30FB\u5217\u306E\u5024\u3092\u8FD4\u3057\u307E\u3059\u3002",
+  "f.INT": "\u5C0F\u6570\u70B9\u4EE5\u4E0B\u3092\u5207\u308A\u6368\u3066\u3066\u6574\u6570\u306B\u3057\u307E\u3059\u3002",
+  "f.LARGE": "k \u756A\u76EE\u306B\u5927\u304D\u3044\u5024\u3092\u8FD4\u3057\u307E\u3059\u3002",
+  "f.LEFT": "\u6587\u5B57\u5217\u306E\u5148\u982D\u304B\u3089\u6307\u5B9A\u3057\u305F\u6587\u5B57\u6570\u3092\u8FD4\u3057\u307E\u3059\u3002",
+  "f.LEN": "\u6587\u5B57\u6570\u3092\u8FD4\u3057\u307E\u3059\u3002",
+  "f.LN": "\u81EA\u7136\u5BFE\u6570\u3092\u8FD4\u3057\u307E\u3059\u3002",
+  "f.LOG": "\u5BFE\u6570\u3092\u8FD4\u3057\u307E\u3059\uFF08\u65E2\u5B9A\u306F\u5E95 10\uFF09\u3002",
+  "f.LOG10": "\u5E38\u7528\u5BFE\u6570\uFF08\u5E95 10\uFF09\u3092\u8FD4\u3057\u307E\u3059\u3002",
+  "f.LOWER": "\u6587\u5B57\u5217\u3092\u5C0F\u6587\u5B57\u306B\u3057\u307E\u3059\u3002",
+  "f.MATCH": "\u7BC4\u56F2\u5185\u3067\u5024\u304C\u4F55\u756A\u76EE\u306B\u3042\u308B\u304B\u3092\u8FD4\u3057\u307E\u3059\u3002",
+  "f.MAX": "\u6700\u5927\u5024\u3092\u8FD4\u3057\u307E\u3059\u3002",
+  "f.MAXIFS": "\u6761\u4EF6\u306B\u4E00\u81F4\u3059\u308B\u30BB\u30EB\u306E\u6700\u5927\u5024\u3092\u8FD4\u3057\u307E\u3059\u3002",
+  "f.MEDIAN": "\u4E2D\u592E\u5024\u3092\u8FD4\u3057\u307E\u3059\u3002",
+  "f.MID": "\u6587\u5B57\u5217\u306E\u9014\u4E2D\u304B\u3089\u6307\u5B9A\u3057\u305F\u6587\u5B57\u6570\u3092\u8FD4\u3057\u307E\u3059\u3002",
+  "f.MIN": "\u6700\u5C0F\u5024\u3092\u8FD4\u3057\u307E\u3059\u3002",
+  "f.MINIFS": "\u6761\u4EF6\u306B\u4E00\u81F4\u3059\u308B\u30BB\u30EB\u306E\u6700\u5C0F\u5024\u3092\u8FD4\u3057\u307E\u3059\u3002",
+  "f.MINUTE": "\u6642\u523B\u306E\u5206\uFF080\u301C59\uFF09\u3092\u8FD4\u3057\u307E\u3059\u3002",
+  "f.MOD": "\u5272\u308A\u7B97\u306E\u4F59\u308A\u3092\u8FD4\u3057\u307E\u3059\u3002",
+  "f.MONTH": "\u65E5\u4ED8\u306E\u6708\uFF081\u301C12\uFF09\u3092\u8FD4\u3057\u307E\u3059\u3002",
+  "f.NETWORKDAYS": "2 \u3064\u306E\u65E5\u4ED8\u306E\u9593\u306E\u7A3C\u50CD\u65E5\u6570\uFF08\u6708\u301C\u91D1\uFF09\u3092\u8FD4\u3057\u307E\u3059\u3002",
+  "f.NOT": "TRUE \u3068 FALSE \u3092\u53CD\u8EE2\u3057\u307E\u3059\u3002",
+  "f.NOW": "\u73FE\u5728\u306E\u65E5\u6642\u3092\u8FD4\u3057\u307E\u3059\uFF08\u518D\u8A08\u7B97\u6642\u306B\u66F4\u65B0\uFF09\u3002",
+  "f.OR": "\u3044\u305A\u308C\u304B\u306E\u5F15\u6570\u304C\u771F\u306A\u3089 TRUE \u3092\u8FD4\u3057\u307E\u3059\u3002",
+  "f.PI": "\u5186\u5468\u7387 \u03C0 \u3092\u8FD4\u3057\u307E\u3059\u3002",
+  "f.POWER": "\u3079\u304D\u4E57\u3092\u8FD4\u3057\u307E\u3059\u3002",
+  "f.PRODUCT": "\u6570\u5024\u306E\u7A4D\u3092\u8FD4\u3057\u307E\u3059\u3002",
+  "f.PROPER": "\u5404\u5358\u8A9E\u306E\u5148\u982D\u3092\u5927\u6587\u5B57\u306B\u3057\u307E\u3059\u3002",
+  "f.RADIANS": "\u5EA6\u3092\u30E9\u30B8\u30A2\u30F3\u306B\u5909\u63DB\u3057\u307E\u3059\u3002",
+  "f.RANK": "\u6570\u5024\u306E\u9806\u4F4D\u3092\u8FD4\u3057\u307E\u3059\u3002",
+  "f.REPT": "\u6587\u5B57\u5217\u3092\u6307\u5B9A\u56DE\u6570\u7E70\u308A\u8FD4\u3057\u307E\u3059\u3002",
+  "f.RIGHT": "\u6587\u5B57\u5217\u306E\u672B\u5C3E\u304B\u3089\u6307\u5B9A\u3057\u305F\u6587\u5B57\u6570\u3092\u8FD4\u3057\u307E\u3059\u3002",
+  "f.ROUND": "\u6307\u5B9A\u3057\u305F\u6841\u6570\u306B\u56DB\u6368\u4E94\u5165\u3057\u307E\u3059\u3002",
+  "f.ROUNDDOWN": "\u6307\u5B9A\u3057\u305F\u6841\u6570\u306B\u5207\u308A\u6368\u3066\u307E\u3059\u3002",
+  "f.ROUNDUP": "\u6307\u5B9A\u3057\u305F\u6841\u6570\u306B\u5207\u308A\u4E0A\u3052\u307E\u3059\u3002",
+  "f.SEARCH": "\u6587\u5B57\u5217\u306E\u4F4D\u7F6E\u3092\u8FD4\u3057\u307E\u3059\uFF08\u5927\u6587\u5B57\u3068\u5C0F\u6587\u5B57\u3092\u533A\u5225\u3057\u306A\u3044\uFF09\u3002",
+  "f.SECOND": "\u6642\u523B\u306E\u79D2\uFF080\u301C59\uFF09\u3092\u8FD4\u3057\u307E\u3059\u3002",
+  "f.SIGN": "\u6570\u5024\u306E\u7B26\u53F7\uFF081\u30FB0\u30FB-1\uFF09\u3092\u8FD4\u3057\u307E\u3059\u3002",
+  "f.SIN": "\u89D2\u5EA6\uFF08\u30E9\u30B8\u30A2\u30F3\uFF09\u306E\u6B63\u5F26\uFF08\u30B5\u30A4\u30F3\uFF09\u3092\u8FD4\u3057\u307E\u3059\u3002",
+  "f.SMALL": "k \u756A\u76EE\u306B\u5C0F\u3055\u3044\u5024\u3092\u8FD4\u3057\u307E\u3059\u3002",
+  "f.SPARKLINE": "\u6587\u5B57\u3067\u63CF\u304F\u5C0F\u3055\u306A\u68D2\u30B0\u30E9\u30D5\u3092\u8FD4\u3057\u307E\u3059\u3002",
+  "f.SQRT": "\u5E73\u65B9\u6839\u3092\u8FD4\u3057\u307E\u3059\u3002",
+  "f.STDEV": "\u6A19\u672C\u6A19\u6E96\u504F\u5DEE\u3092\u8FD4\u3057\u307E\u3059\u3002",
+  "f.STDEVP": "\u6BCD\u96C6\u56E3\u306E\u6A19\u6E96\u504F\u5DEE\u3092\u8FD4\u3057\u307E\u3059\u3002",
+  "f.SUBSTITUTE": "\u6587\u5B57\u5217\u3092\u7F6E\u63DB\u3057\u307E\u3059\u3002",
+  "f.SUBTOTAL": "\u30D5\u30A3\u30EB\u30BF\u30FC\u3067\u975E\u8868\u793A\u306E\u884C\u3092\u9664\u3044\u3066\u96C6\u8A08\u3057\u307E\u3059\u3002",
+  "f.SUM": "\u6570\u5024\u306E\u5408\u8A08\u3092\u8FD4\u3057\u307E\u3059\u3002",
+  "f.SUMIF": "\u6761\u4EF6\u306B\u4E00\u81F4\u3059\u308B\u30BB\u30EB\u306E\u5408\u8A08\u3092\u8FD4\u3057\u307E\u3059\u3002",
+  "f.SUMIFS": "\u3059\u3079\u3066\u306E\u6761\u4EF6\u306B\u4E00\u81F4\u3059\u308B\u30BB\u30EB\u306E\u5408\u8A08\u3092\u8FD4\u3057\u307E\u3059\u3002",
+  "f.SUMPRODUCT": "\u5BFE\u5FDC\u3059\u308B\u8981\u7D20\u306E\u7A4D\u306E\u5408\u8A08\u3092\u8FD4\u3057\u307E\u3059\u3002",
+  "f.SWITCH": "\u5F0F\u306E\u5024\u306B\u4E00\u81F4\u3059\u308B\u7D50\u679C\u3092\u8FD4\u3057\u307E\u3059\u3002",
+  "f.TAN": "\u89D2\u5EA6\uFF08\u30E9\u30B8\u30A2\u30F3\uFF09\u306E\u6B63\u63A5\uFF08\u30BF\u30F3\u30B8\u30A7\u30F3\u30C8\uFF09\u3092\u8FD4\u3057\u307E\u3059\u3002",
+  "f.TEXTJOIN": "\u533A\u5207\u308A\u6587\u5B57\u3092\u631F\u3093\u3067\u6587\u5B57\u5217\u3092\u9023\u7D50\u3057\u307E\u3059\u3002",
+  "f.TODAY": "\u4ECA\u65E5\u306E\u65E5\u4ED8\u3092\u8FD4\u3057\u307E\u3059\uFF08\u518D\u8A08\u7B97\u6642\u306B\u66F4\u65B0\uFF09\u3002",
+  "f.TRIM": "\u4F59\u5206\u306A\u7A7A\u767D\u3092\u53D6\u308A\u9664\u304D\u307E\u3059\u3002",
+  "f.TRUE": "\u8AD6\u7406\u5024 TRUE \u3092\u8FD4\u3057\u307E\u3059\u3002",
+  "f.UPPER": "\u6587\u5B57\u5217\u3092\u5927\u6587\u5B57\u306B\u3057\u307E\u3059\u3002",
+  "f.VALUE": "\u6587\u5B57\u5217\u3092\u6570\u5024\u306B\u5909\u63DB\u3057\u307E\u3059\u3002",
+  "f.VAR": "\u6A19\u672C\u5206\u6563\u3092\u8FD4\u3057\u307E\u3059\u3002",
+  "f.VARP": "\u6BCD\u96C6\u56E3\u306E\u5206\u6563\u3092\u8FD4\u3057\u307E\u3059\u3002",
+  "f.VLOOKUP": "\u7BC4\u56F2\u306E\u5148\u982D\u5217\u3092\u7E26\u65B9\u5411\u306B\u691C\u7D22\u3057\u3001\u6307\u5B9A\u5217\u306E\u5024\u3092\u8FD4\u3057\u307E\u3059\u3002",
+  "f.WEEKDAY": "\u66DC\u65E5\u3092\u6570\u5024\u3067\u8FD4\u3057\u307E\u3059\uFF081 = \u65E5\u66DC\u65E5\uFF09\u3002",
+  "f.WORKDAY": "\u6307\u5B9A\u3057\u305F\u7A3C\u50CD\u65E5\u6570\u3060\u3051\u5F8C\uFF08\u524D\uFF09\u306E\u65E5\u4ED8\u3092\u8FD4\u3057\u307E\u3059\u3002",
+  "f.XLOOKUP": "\u5024\u3092\u691C\u7D22\u3057\u3001\u5225\u306E\u7BC4\u56F2\u306E\u5BFE\u5FDC\u3059\u308B\u5024\u3092\u8FD4\u3057\u307E\u3059\u3002",
+  "f.YEAR": "\u65E5\u4ED8\u306E\u5E74\u3092\u8FD4\u3057\u307E\u3059\u3002"
 };
 
 // src/i18n/index.ts
@@ -1529,6 +1723,149 @@ function t(key, ...params) {
     const v = params[+i];
     return v === void 0 ? m : String(v);
   });
+}
+function hasKey(key) {
+  return key in EN;
+}
+
+// src/enhanced/fnhelp.ts
+var FN_SIGNATURES = {
+  ABS: "ABS(number)",
+  ACOS: "ACOS(number)",
+  AND: "AND(logical1, [logical2], \u2026)",
+  ASIN: "ASIN(number)",
+  ATAN: "ATAN(number)",
+  ATAN2: "ATAN2(x, y)",
+  AVERAGE: "AVERAGE(number1, [number2], \u2026)",
+  AVERAGEIF: "AVERAGEIF(range, criteria, [average_range])",
+  AVERAGEIFS: "AVERAGEIFS(average_range, range1, criteria1, \u2026)",
+  AVG: "AVG(number1, [number2], \u2026)",
+  CEILING: "CEILING(number, [significance])",
+  CONCAT: "CONCAT(text1, [text2], \u2026)",
+  COS: "COS(angle)",
+  COUNT: "COUNT(value1, [value2], \u2026)",
+  COUNTA: "COUNTA(value1, [value2], \u2026)",
+  COUNTBLANK: "COUNTBLANK(range)",
+  COUNTIF: "COUNTIF(range, criteria)",
+  COUNTIFS: "COUNTIFS(range1, criteria1, \u2026)",
+  DATE: "DATE(year, month, day)",
+  DAY: "DAY(date)",
+  DAYS: "DAYS(end_date, start_date)",
+  DEGREES: "DEGREES(angle)",
+  EDATE: "EDATE(start_date, months)",
+  EOMONTH: "EOMONTH(start_date, months)",
+  EXP: "EXP(number)",
+  FALSE: "FALSE()",
+  FIND: "FIND(find_text, within_text, [start])",
+  FLOOR: "FLOOR(number, [significance])",
+  HLOOKUP: "HLOOKUP(lookup_value, range, row_index, [approximate])",
+  HOUR: "HOUR(time)",
+  IF: "IF(condition, value_if_true, [value_if_false])",
+  IFERROR: "IFERROR(value, value_if_error)",
+  IFS: "IFS(condition1, value1, [condition2, value2], \u2026)",
+  INDEX: "INDEX(range, row, [column])",
+  INT: "INT(number)",
+  LARGE: "LARGE(range, k)",
+  LEFT: "LEFT(text, [count])",
+  LEN: "LEN(text)",
+  LN: "LN(number)",
+  LOG: "LOG(number, [base])",
+  LOG10: "LOG10(number)",
+  LOWER: "LOWER(text)",
+  MATCH: "MATCH(lookup_value, range, [match_type])",
+  MAX: "MAX(number1, [number2], \u2026)",
+  MAXIFS: "MAXIFS(max_range, range1, criteria1, \u2026)",
+  MEDIAN: "MEDIAN(number1, [number2], \u2026)",
+  MID: "MID(text, start, count)",
+  MIN: "MIN(number1, [number2], \u2026)",
+  MINIFS: "MINIFS(min_range, range1, criteria1, \u2026)",
+  MINUTE: "MINUTE(time)",
+  MOD: "MOD(number, divisor)",
+  MONTH: "MONTH(date)",
+  NETWORKDAYS: "NETWORKDAYS(start_date, end_date, [holidays])",
+  NOT: "NOT(logical)",
+  NOW: "NOW()",
+  OR: "OR(logical1, [logical2], \u2026)",
+  PI: "PI()",
+  POWER: "POWER(number, power)",
+  PRODUCT: "PRODUCT(number1, [number2], \u2026)",
+  PROPER: "PROPER(text)",
+  RADIANS: "RADIANS(angle)",
+  RANK: "RANK(number, range, [ascending])",
+  REPT: "REPT(text, times)",
+  RIGHT: "RIGHT(text, [count])",
+  ROUND: "ROUND(number, digits)",
+  ROUNDDOWN: "ROUNDDOWN(number, digits)",
+  ROUNDUP: "ROUNDUP(number, digits)",
+  SEARCH: "SEARCH(find_text, within_text, [start])",
+  SECOND: "SECOND(time)",
+  SIGN: "SIGN(number)",
+  SIN: "SIN(angle)",
+  SMALL: "SMALL(range, k)",
+  SPARKLINE: "SPARKLINE(range)",
+  SQRT: "SQRT(number)",
+  STDEV: "STDEV(number1, [number2], \u2026)",
+  STDEVP: "STDEVP(number1, [number2], \u2026)",
+  SUBSTITUTE: "SUBSTITUTE(text, old_text, new_text, [instance])",
+  SUBTOTAL: "SUBTOTAL(function_num, range)",
+  SUM: "SUM(number1, [number2], \u2026)",
+  SUMIF: "SUMIF(range, criteria, [sum_range])",
+  SUMIFS: "SUMIFS(sum_range, range1, criteria1, \u2026)",
+  SUMPRODUCT: "SUMPRODUCT(range1, [range2], \u2026)",
+  SWITCH: "SWITCH(expression, value1, result1, \u2026, [default])",
+  TAN: "TAN(angle)",
+  TEXTJOIN: "TEXTJOIN(delimiter, ignore_empty, text1, \u2026)",
+  TODAY: "TODAY()",
+  TRIM: "TRIM(text)",
+  TRUE: "TRUE()",
+  UPPER: "UPPER(text)",
+  VALUE: "VALUE(text)",
+  VAR: "VAR(number1, [number2], \u2026)",
+  VARP: "VARP(number1, [number2], \u2026)",
+  VLOOKUP: "VLOOKUP(lookup_value, range, column_index, [approximate])",
+  WEEKDAY: "WEEKDAY(date, [type])",
+  WORKDAY: "WORKDAY(start_date, days, [holidays])",
+  XLOOKUP: "XLOOKUP(lookup_value, lookup_range, return_range, [if_not_found])",
+  YEAR: "YEAR(date)"
+};
+function fnDescription(name) {
+  return hasKey(`f.${name}`) ? t(`f.${name}`) : "";
+}
+function activeCall(text, caret) {
+  const stack = [];
+  let quote = null;
+  const src = text.slice(0, caret);
+  for (let i = 0; i < src.length; i++) {
+    const ch = src[i];
+    if (quote) {
+      if (ch === quote) quote = null;
+      continue;
+    }
+    if (ch === '"' || ch === "'") {
+      quote = ch;
+    } else if (ch === "(") {
+      const name = /([A-Za-z][A-Za-z0-9]*)\s*$/.exec(src.slice(0, i))?.[1]?.toUpperCase() ?? "";
+      stack.push({ name, arg: 0 });
+    } else if (ch === ")") {
+      stack.pop();
+    } else if (ch === "," && stack.length) {
+      stack[stack.length - 1].arg++;
+    }
+  }
+  for (let k = stack.length - 1; k >= 0; k--) if (stack[k].name) return stack[k];
+  return null;
+}
+function signatureParts(name, arg) {
+  const sig = FN_SIGNATURES[name];
+  if (!sig) return null;
+  const inner = sig.slice(sig.indexOf("(") + 1, sig.lastIndexOf(")"));
+  const args = inner ? inner.split(/,\s*/) : [];
+  let active = arg;
+  if (active >= args.length) {
+    const dots = args.lastIndexOf("\u2026");
+    active = dots > 0 ? dots - 1 : args.length - 1;
+  } else if (args[active] === "\u2026") active = Math.max(0, active - 1);
+  return { head: name, args: args.map((text, i) => ({ text, active: i === active })) };
 }
 
 // src/enhanced/features.ts
@@ -14426,12 +14763,38 @@ var PanelUI = class {
     this.acItems = completionsAt(v, this.formulaInput.selectionStart ?? v.length);
     this.acIndex = 0;
     this.acRender();
+    this.argHintUpdate();
+  }
+  /** Excel's argument tooltip: the signature of the call the caret is in,
+   *  the current argument in bold, and what the function does. */
+  argHintUpdate() {
+    const el2 = this.argHintEl;
+    if (!el2) return;
+    el2.empty();
+    const v = this.formulaInput.value;
+    const call = v.startsWith("=") && !this.acItems.length ? activeCall(v, this.formulaInput.selectionStart ?? v.length) : null;
+    const parts = call ? signatureParts(call.name, call.arg) : null;
+    el2.toggleClass("is-open", !!parts);
+    if (!parts || !call) return;
+    const sig = el2.createDiv({ cls: "pte-fx-sig" });
+    sig.appendText(parts.head + "(");
+    parts.args.forEach((a, i) => {
+      if (i) sig.appendText(", ");
+      if (a.active) sig.createEl("strong", { text: a.text });
+      else sig.appendText(a.text);
+    });
+    sig.appendText(")");
+    const d = fnDescription(call.name);
+    if (d) el2.createDiv({ cls: "pte-fx-desc", text: d });
   }
   acRender() {
     this.acEl.empty();
     this.acEl.toggleClass("is-open", this.acItems.length > 0);
     this.acItems.forEach((name, k) => {
       const item = this.acEl.createDiv({ cls: "ptb-fx-ac-item", text: name });
+      const desc = fnDescription(name);
+      if (desc) item.createSpan({ cls: "pte-fx-ac-desc", text: desc });
+      if (FN_SIGNATURES[name]) item.setAttribute("title", FN_SIGNATURES[name]);
       item.toggleClass("is-active", k === this.acIndex);
       item.addEventListener("mousedown", (e) => {
         e.preventDefault();
@@ -14504,6 +14867,7 @@ var PanelUI = class {
       attr: { type: "text", placeholder: t("m.value_or_sum_b2_b4"), spellcheck: "false" }
     });
     this.acEl = fx.createDiv({ cls: "ptb-fx-ac" });
+    this.argHintEl = fx.createDiv({ cls: "pte-fx-hint" });
     if (this.layout === "bar") this.summaryEl = fx.createDiv({ cls: "ptb-summary ptb-barsummary" });
     this.formulaInput.addEventListener("keydown", (e) => {
       if (this.acItems.length) {
@@ -14539,6 +14903,8 @@ var PanelUI = class {
       this.acUpdate();
       this.markPointMode();
     });
+    this.formulaInput.addEventListener("keyup", () => this.argHintUpdate());
+    this.formulaInput.addEventListener("click", () => this.argHintUpdate());
     this.formulaInput.addEventListener("focus", () => {
       document.addEventListener("mousedown", this.onPointDown, true);
       this.markPointMode();
@@ -14546,6 +14912,7 @@ var PanelUI = class {
     this.formulaInput.addEventListener("blur", () => {
       document.removeEventListener("mousedown", this.onPointDown, true);
       this.acClose();
+      this.argHintEl?.removeClass("is-open");
       this.formulaInput.removeClass("is-pointing");
       this.commitFx();
     });

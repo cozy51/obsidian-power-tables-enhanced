@@ -1997,3 +1997,37 @@ body.ptb-drawing-erase :is(.markdown-rendered, .cm-table-widget) table :is(td, t
 .pte-violations li {
 	margin: 2px 0;
 }
+
+/* formula bar: function descriptions and the argument guide */
+.pte-fx-ac-desc {
+	margin-left: 10px;
+	font-family: var(--font-interface);
+	font-size: 11px;
+	color: var(--text-muted);
+}
+.pte-fx-hint {
+	display: none;
+	position: absolute;
+	top: 100%;
+	left: 0;
+	z-index: var(--layer-popover, 999);
+	max-width: 520px;
+	margin-top: 2px;
+	padding: 4px 8px;
+	background-color: var(--background-primary);
+	border: 1px solid var(--background-modifier-border);
+	border-radius: 6px;
+	box-shadow: 0 4px 12px rgba(0, 0, 0, 0.18);
+	font-size: 12px;
+}
+.pte-fx-hint.is-open {
+	display: block;
+}
+.pte-fx-sig {
+	font-family: var(--font-monospace);
+	color: var(--text-normal);
+}
+.pte-fx-desc {
+	color: var(--text-muted);
+	margin-top: 2px;
+}

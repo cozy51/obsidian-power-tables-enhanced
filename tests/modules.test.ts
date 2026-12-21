@@ -202,3 +202,21 @@ section("csv / tsv");
 	eq(exportText('<span class="ptb" style="color:#900">**12** mm</span>'), "12 mm", "export text drops markup");
 	eq(parseUnitSetting("mm, N·m, 1x, ℃").join("|"), "mm|N·m|℃", "unit setting parser drops invalid entries");
 }
+
+section("formula help");
+{
+	const { activeCall, signatureParts, FN_SIGNATURES } = require("../src/enhanced/fnhelp") as typeof import("../src/enhanced/fnhelp");
+	const { FORMULA_FUNCTIONS } = require("../src/cells") as typeof import("../src/cells");
+	const missing = FORMULA_FUNCTIONS.filter((f) => !FN_SIGNATURES[f]);
+	eq(missing.join(","), "", "every function has a signature");
+	const { hasKey } = require("../src/i18n") as typeof import("../src/i18n");
+	eq(FORMULA_FUNCTIONS.filter((f) => !hasKey(`f.${f}`)).join(","), "", "every function has a description");
+	eq(JSON.stringify(activeCall("=SUM(A1,", 8)), JSON.stringify({ name: "SUM", arg: 1 }), "second argument of SUM");
+	eq(JSON.stringify(activeCall("=IF(A1>0,ROUND(B1", 17)), JSON.stringify({ name: "ROUND", arg: 0 }), "innermost call wins");
+	eq(JSON.stringify(activeCall("=IF(A1>0,ROUND(B1,2),", 21)), JSON.stringify({ name: "IF", arg: 2 }), "back in the outer call");
+	eq(activeCall("=A1+1", 5), null, "outside any call");
+	eq(JSON.stringify(activeCall('=CONCAT("a,(b", ', 16)), JSON.stringify({ name: "CONCAT", arg: 1 }), "quoted commas and parens ignored");
+	const sp = signatureParts("SUM", 5)!;
+	eq(sp.args.find((a) => a.active)?.text, "[number2]", "variadic tail keeps the last named argument active");
+	eq(signatureParts("VLOOKUP", 2)!.args[2].active, true, "third argument active");
+}
