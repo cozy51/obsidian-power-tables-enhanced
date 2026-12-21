@@ -236,3 +236,16 @@ section("frozen and hidden columns");
 	const back = applyPlan(v1, planSetTableView(v1, { line: 2, col: 0, expect: null }, { freeze: 0, hide: [] })!);
 	eq(back.join("\n"), named.join("\n"), "clearing restores the previous markup");
 }
+
+section("TODAY/NOW do not rewrite notes on their own");
+{
+	const C = require("../src/cells") as typeof import("../src/cells");
+	C.setFormulaClock(() => new Date(2026, 0, 2));
+	const md = ["| d |", "| --- |", '| <span class="ptb" data-f="=TODAY()">2026-01-01</span> |'];
+	eq(C.recalcCalcs(md).length, 0, "automatic recalc keeps a stored TODAY() value");
+	const fresh = C.withClockRefresh(() => C.recalcCalcs(md));
+	ok(fresh.length === 1 && fresh[0].text.includes("2026-01-02"), "explicit recalculation updates it");
+	const typed = ["| d |", "| --- |", "| =TODAY() |"];
+	ok(C.recalcCalcs(typed)[0]?.text.includes("2026-01-02"), "a newly typed =TODAY() is evaluated at once");
+	C.setFormulaClock(() => new Date());
+}

@@ -81,6 +81,8 @@ export interface EnhancedHost {
 	plugin: Plugin;
 	uiScope: Scope;
 	settings: EnhancedSettings;
+	/** The next recalculation also updates TODAY()/NOW() cells. */
+	clockRefreshOnce: boolean;
 	resolveTarget(silent?: boolean): Target | null;
 	runPlan<P extends EditPlan>(t: { path: string; editor: Editor | null; fromCursor: boolean }, make: (lines: string[]) => P | null): Promise<P | null>;
 	scheduleRecalc(path: string, delay?: number): void;
@@ -231,6 +233,7 @@ export class EnhancedFeatures {
 		const f = this.app.workspace.getActiveFile();
 		if (!f) return;
 		this.noteCache.clear();
+		this.host.clockRefreshOnce = true;
 		this.host.scheduleRecalc(f.path, 0);
 		new Notice(t("e.recalc_done"));
 	}

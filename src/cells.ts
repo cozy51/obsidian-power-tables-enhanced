@@ -742,6 +742,19 @@ export function setFormulaClock(fn: () => Date): void {
 	formulaClock = fn;
 }
 
+const CLOCK_RE = /\b(TODAY|NOW)\s*\(/i;
+let clockRefresh = false;
+
+/** Run `fn` with TODAY()/NOW() cells allowed to update (the Recalculate command). */
+export function withClockRefresh<T>(fn: () => T): T {
+	clockRefresh = true;
+	try {
+		return fn();
+	} finally {
+		clockRefresh = false;
+	}
+}
+
 /** The context a formula on line `ln` of `lines` evaluates in. */
 export function docFormulaContext(lines: string[], ln: number): FormulaContext {
 	let tables: ReturnType<typeof listTables> | null = null;
@@ -806,6 +819,10 @@ export function recalcCalcs(lines: string[]): { line: number; text: string }[] {
 				// live formula cells recompute; plain "=…" cells convert into them
 				const formula = parsed.formula ?? (looksLikeFormula(parsed.inner) ? parsed.inner : null);
 				if (!formula) continue;
+				// TODAY()/NOW() already stored keep their value until an explicit
+				// recalculation: otherwise opening a note the next day would
+				// rewrite it, and every day would leave a diff in Git.
+				if (parsed.formula && !clockRefresh && CLOCK_RE.test(formula)) continue;
 				if (grid === undefined) grid = tableGrid(work, i);
 				if (!grid) continue;
 				if (hidden === undefined) hidden = filteredRows(work, i);

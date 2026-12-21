@@ -164,6 +164,7 @@ import {
 	selectionStats,
 	selectionStatsFull,
 	tableViewFromTag,
+	withClockRefresh,
 	tableViewAt,
 	planSetTableView,
 	type TableView,
@@ -757,6 +758,8 @@ export default class PowerTablesPlugin extends Plugin {
 	enhanced!: EnhancedFeatures;
 	/** Public API for other plugins: app.plugins.plugins["power-tables-enhanced"].api */
 	api!: PowerTablesEnhancedApi;
+	/** Set by the Recalculate command: the next settle pass updates TODAY()/NOW(). */
+	clockRefreshOnce = false;
 	get plugin(): Plugin {
 		return this;
 	}
@@ -5042,7 +5045,9 @@ export default class PowerTablesPlugin extends Plugin {
 		const work = lines.slice();
 		const sEdits = applyStickyFormats(work, skip);
 		for (const e of sEdits) work[e.line] = e.text;
-		const cEdits = recalcCalcs(work);
+		const refresh = this.clockRefreshOnce;
+		this.clockRefreshOnce = false;
+		const cEdits = refresh ? withClockRefresh(() => recalcCalcs(work)) : recalcCalcs(work);
 		for (const e of cEdits) work[e.line] = e.text;
 		const rEdits = applyLiveRules(work);
 		for (const e of rEdits) work[e.line] = e.text;
