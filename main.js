@@ -2514,7 +2514,22 @@ function docFormulaContext(lines, ln2) {
 }
 function recalcCalcs(lines) {
   const work = lines.slice();
+  return withBoundsMemo(work, () => recalcCalcsIn(lines, work));
+}
+function recalcCalcsIn(lines, work) {
   const touched = /* @__PURE__ */ new Set();
+  const grids = /* @__PURE__ */ new Map();
+  const tableAt = (i) => {
+    const { start } = tableBounds(work, i);
+    let t2 = grids.get(start);
+    if (!t2) {
+      const g = tableGrid(work, i);
+      if (!g) return null;
+      t2 = { grid: g, rowOf: new Map(g.lineNos.map((ln2, k) => [ln2, k])) };
+      grids.set(start, t2);
+    }
+    return t2;
+  };
   for (let pass = 0; pass < 5; pass++) {
     let dirty = false;
     for (let i = 0; i < work.length; i++) {
@@ -2523,8 +2538,7 @@ function recalcCalcs(lines) {
       const r = parseRow(work[i]);
       if (!r || r.isDelim) continue;
       let lineChanged = false;
-      let grid;
-      let hidden;
+      let tbl;
       for (let c = 0; c < r.cellCount; c++) {
         const parsed = parseCellContent(r.pieces[c + 1]);
         if (parsed.calc) {
@@ -2541,12 +2555,14 @@ function recalcCalcs(lines) {
         const formula = parsed.formula ?? (looksLikeFormula(parsed.inner) ? parsed.inner : null);
         if (!formula) continue;
         if (parsed.formula && !clockRefresh && CLOCK_RE.test(formula)) continue;
-        if (grid === void 0) grid = tableGrid(work, i);
-        if (!grid) continue;
-        if (hidden === void 0) hidden = filteredRows(work, i);
+        if (tbl === void 0) tbl = tableAt(i);
+        if (!tbl) continue;
+        if (tbl.hidden === void 0) tbl.hidden = filteredRows(work, i);
         let value = "#ERR";
         try {
-          value = formatFormulaResult(evalFormula(formula, grid.rows, gridRowOf(grid, i), c, hidden, docFormulaContext(work, i)));
+          value = formatFormulaResult(
+            evalFormula(formula, tbl.grid.rows, tbl.rowOf.get(i) ?? -1, c, tbl.hidden, docFormulaContext(work, i))
+          );
         } catch (e) {
           value = formulaErrorText(e);
         }
@@ -2561,7 +2577,12 @@ function recalcCalcs(lines) {
         work[i] = r.prefix + r.pieces.join("|");
         touched.add(i);
         dirty = true;
-        grid = void 0;
+        const t2 = grids.get(tableBounds(work, i).start);
+        const k = t2?.rowOf.get(i);
+        if (t2 && k != null) {
+          t2.grid.rows[k] = Array.from({ length: r.cellCount }, (_, cc) => parseCellContent(r.pieces[cc + 1]).inner);
+          t2.hidden = void 0;
+        }
       }
     }
     if (!dirty) break;
@@ -3451,7 +3472,27 @@ function planDrawBorders(lines, strokes, pen) {
   const first = strokes[0];
   return { edits, cursorLine: first.line, cursorCh: 0 };
 }
+var boundsMemo = null;
+function withBoundsMemo(lines, fn) {
+  const prev = boundsMemo;
+  boundsMemo = { lines, map: /* @__PURE__ */ new Map() };
+  try {
+    return fn();
+  } finally {
+    boundsMemo = prev;
+  }
+}
 function tableBounds(lines, ln2) {
+  if (boundsMemo && boundsMemo.lines === lines) {
+    const hit = boundsMemo.map.get(ln2);
+    if (hit) return hit;
+    const res = tableBoundsRaw(lines, ln2);
+    if (res.start <= res.end && parseRow(lines[ln2])) for (let i = res.start; i <= res.end; i++) boundsMemo.map.set(i, res);
+    return res;
+  }
+  return tableBoundsRaw(lines, ln2);
+}
+function tableBoundsRaw(lines, ln2) {
   let start = ln2;
   let end = ln2;
   while (start > 0 && parseRow(lines[start - 1])) start--;
