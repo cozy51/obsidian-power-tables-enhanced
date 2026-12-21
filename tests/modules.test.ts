@@ -258,3 +258,32 @@ section("formula reference colouring");
 	eq(formulaRefBoxes("=A1+A1").length, 1, "duplicates collapse");
 	eq(JSON.stringify(formulaRefBoxes("=D9:B2")), JSON.stringify([{ r1: 1, c1: 1, r2: 8, c2: 3 }]), "reversed range normalised");
 }
+
+section("performance (1,000 rows)");
+{
+	const C = require("../src/cells") as typeof import("../src/cells");
+	const big = ["| a | b | c | d |", "| --- | --- | --- | --- |"];
+	for (let i = 2; i <= 1001; i++) big.push(`| ${i} | ${i * 3} | =A${i}*B${i} | =SUM($C$2:C${i}) |`);
+	let t = Date.now();
+	const first = C.recalcCalcs(big);
+	const firstMs = Date.now() - t;
+	eq(first.length, 1000, "every formula row computed");
+	const after = big.slice();
+	for (const e of first) after[e.line] = e.text;
+	ok(after[1001].includes(">" + String(Array.from({ length: 1000 }, (_, k) => (k + 2) * (k + 2) * 3).reduce((a, b) => a + b, 0))), "running total is correct at row 1001");
+	t = Date.now();
+	eq(C.recalcCalcs(after).length, 0, "a settled table writes nothing");
+	const steadyMs = Date.now() - t;
+	// generous bounds so slow CI machines pass; locally ~1 s and ~0.3 s
+	ok(firstMs < 8000, `first recalculation of 2,000 formulas is fast enough (${firstMs} ms)`);
+	ok(steadyMs < 4000, `steady-state recalculation is fast enough (${steadyMs} ms)`);
+}
+
+section("sample note is settled");
+{
+	const C = require("../src/cells") as typeof import("../src/cells");
+	const fs = require("fs") as typeof import("fs");
+	const lines = fs.readFileSync("examples/sample.md", "utf8").split("\n");
+	eq(C.recalcCalcs(lines).length, 0, "opening the sample rewrites no formula");
+	eq(C.applyLiveRules(lines).length, 0, "opening the sample rewrites no rule colour");
+}

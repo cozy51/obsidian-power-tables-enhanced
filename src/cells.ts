@@ -785,7 +785,25 @@ export function isVolatileFormula(src: string): boolean {
 
 export function recalcCalcs(lines: string[]): { line: number; text: string }[] {
 	const work = lines.slice();
+	return withBoundsMemo(work, () => recalcCalcsIn(lines, work));
+}
+
+function recalcCalcsIn(lines: string[], work: string[]): { line: number; text: string }[] {
 	const touched = new Set<number>();
+	// One grid per table, kept current row by row as lines are rewritten,
+	// instead of re-reading the whole table for every line that holds a formula.
+	const grids = new Map<number, { grid: Grid; rowOf: Map<number, number>; hidden?: ReadonlySet<number> }>();
+	const tableAt = (i: number) => {
+		const { start } = tableBounds(work, i);
+		let t = grids.get(start);
+		if (!t) {
+			const g = tableGrid(work, i);
+			if (!g) return null;
+			t = { grid: g, rowOf: new Map(g.lineNos.map((ln, k) => [ln, k])) };
+			grids.set(start, t);
+		}
+		return t;
+	};
 	for (let pass = 0; pass < 5; pass++) {
 		let dirty = false;
 		for (let i = 0; i < work.length; i++) {
@@ -798,10 +816,7 @@ export function recalcCalcs(lines: string[]): { line: number; text: string }[] {
 			const r = parseRow(work[i]);
 			if (!r || r.isDelim) continue;
 			let lineChanged = false;
-			let grid: Grid | null | undefined;
-			// both are per-line caches: one table's grid and the rows its filters
-			// are hiding, worked out once for however many formulas the line holds
-			let hidden: ReadonlySet<number> | undefined;
+			let tbl: ReturnType<typeof tableAt> | undefined;
 			for (let c = 0; c < r.cellCount; c++) {
 				const parsed = parseCellContent(r.pieces[c + 1]);
 				if (parsed.calc) {
@@ -823,12 +838,14 @@ export function recalcCalcs(lines: string[]): { line: number; text: string }[] {
 				// recalculation: otherwise opening a note the next day would
 				// rewrite it, and every day would leave a diff in Git.
 				if (parsed.formula && !clockRefresh && CLOCK_RE.test(formula)) continue;
-				if (grid === undefined) grid = tableGrid(work, i);
-				if (!grid) continue;
-				if (hidden === undefined) hidden = filteredRows(work, i);
+				if (tbl === undefined) tbl = tableAt(i);
+				if (!tbl) continue;
+				if (tbl.hidden === undefined) tbl.hidden = filteredRows(work, i);
 				let value = "#ERR";
 				try {
-					value = formatFormulaResult(evalFormula(formula, grid.rows, gridRowOf(grid, i), c, hidden, docFormulaContext(work, i)));
+					value = formatFormulaResult(
+						evalFormula(formula, tbl.grid.rows, tbl.rowOf.get(i) ?? -1, c, tbl.hidden, docFormulaContext(work, i))
+					);
 				} catch (e) {
 					value = formulaErrorText(e);
 				}
@@ -843,7 +860,12 @@ export function recalcCalcs(lines: string[]): { line: number; text: string }[] {
 				work[i] = r.prefix + r.pieces.join("|");
 				touched.add(i);
 				dirty = true;
-				grid = undefined;
+				const t = grids.get(tableBounds(work, i).start);
+				const k = t?.rowOf.get(i);
+				if (t && k != null) {
+					t.grid.rows[k] = Array.from({ length: r.cellCount }, (_, cc) => parseCellContent(r.pieces[cc + 1]).inner);
+					t.hidden = undefined;
+				}
 			}
 		}
 		if (!dirty) break;
@@ -2079,7 +2101,34 @@ export function planDrawBorders(
 
 /* ---------------- structure: insert/delete/duplicate rows & columns ---------------- */
 
+/* Recalculation asks for the same table's bounds once per formula, and each
+   answer walks the whole table: quadratic on a long table. While a pass that
+   never adds, removes or un-tables a line is running, answers are memoised
+   for the one array it works on. */
+let boundsMemo: { lines: string[]; map: Map<number, { start: number; end: number; delimIdx: number }> } | null = null;
+
+function withBoundsMemo<T>(lines: string[], fn: () => T): T {
+	const prev = boundsMemo;
+	boundsMemo = { lines, map: new Map() };
+	try {
+		return fn();
+	} finally {
+		boundsMemo = prev;
+	}
+}
+
 export function tableBounds(lines: string[], ln: number): { start: number; end: number; delimIdx: number } {
+	if (boundsMemo && boundsMemo.lines === lines) {
+		const hit = boundsMemo.map.get(ln);
+		if (hit) return hit;
+		const res = tableBoundsRaw(lines, ln);
+		if (res.start <= res.end && parseRow(lines[ln])) for (let i = res.start; i <= res.end; i++) boundsMemo.map.set(i, res);
+		return res;
+	}
+	return tableBoundsRaw(lines, ln);
+}
+
+function tableBoundsRaw(lines: string[], ln: number): { start: number; end: number; delimIdx: number } {
 	let start = ln;
 	let end = ln;
 	while (start > 0 && parseRow(lines[start - 1])) start--;
