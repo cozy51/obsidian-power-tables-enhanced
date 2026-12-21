@@ -7205,6 +7205,9 @@ class FormatCellsModal extends Modal {
 			["percent", tr("m.percent")],
 			["date", tr("m.date")],
 			["time", tr("m.time")],
+			["scientific", tr("e.fmt_scientific")],
+			["elapsed", tr("e.fmt_elapsed")],
+			["custom", tr("e.fmt_custom")],
 		];
 		for (const [kind, lbl] of defs) {
 			const b = kinds.createEl("button", { cls: "ptb-mode", text: lbl });
@@ -7323,6 +7326,39 @@ class FormatCellsModal extends Modal {
 			);
 			return;
 		}
+		if (s.kind === "elapsed") {
+			this.chipRow(o, tr("e.fmt_elapsed_base"), ["h", "m", "s"] as const, s.elapsedBase ?? "h", (id) => (s.elapsedBase = id), (id) =>
+				tr("e.fmt_elapsed_" + id)
+			);
+			o.createDiv({ cls: "setting-item-description", text: tr("e.fmt_elapsed_help") });
+			return;
+		}
+		// Enhanced: a display unit for numbers, scientific and custom formats
+		const unitRow = () =>
+			new Setting(o)
+				.setName(tr("e.fmt_unit"))
+				.setDesc(tr("e.fmt_unit_help"))
+				.addText((tx) => {
+					tx.setPlaceholder("mm").setValue(s.unit ?? "");
+					tx.inputEl.addEventListener("input", () => {
+						s.unit = tx.getValue().replace(/[|:<>"\d]/g, "").trim().slice(0, 12) || undefined;
+						this.sampleEl.setText(this.sampleText());
+					});
+				});
+		if (s.kind === "custom") {
+			new Setting(o)
+				.setName(tr("e.fmt_pattern"))
+				.setDesc(tr("e.fmt_pattern_help"))
+				.addText((tx) => {
+					tx.setPlaceholder('#,##0.00" kg";(#,##0.00" kg")').setValue(s.pattern ?? "0.00");
+					tx.inputEl.addEventListener("input", () => {
+						s.pattern = tx.getValue() || "0";
+						this.sampleEl.setText(this.sampleText());
+					});
+				});
+			unitRow();
+			return;
+		}
 		if (s.kind === "currency") {
 			o.createDiv({ cls: "ptb-label", text: tr("m.symbol") });
 			const row = o.createDiv({ cls: "ptb-fmt-chips" });
@@ -7369,7 +7405,8 @@ class FormatCellsModal extends Modal {
 				})
 			);
 		}
-		if (s.kind !== "percent") {
+		if (s.kind === "number" || s.kind === "scientific") unitRow();
+		if (s.kind !== "percent" && s.kind !== "scientific") {
 			o.createDiv({ cls: "ptb-label", text: tr("m.negative_numbers") });
 			const row = o.createDiv({ cls: "ptb-fmt-chips" });
 			const negSample = -Math.abs(this.numValue);

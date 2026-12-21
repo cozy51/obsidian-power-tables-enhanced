@@ -867,7 +867,19 @@ var EN = {
   "e.freeze_none": "None",
   "e.freeze_n": "{0} (up to column {1})",
   "e.column_hidden": 'Column {0} is hidden. Its data stays in the note; use "Show all hidden columns" to bring it back.',
-  "e.cannot_hide_all": "The last visible column cannot be hidden."
+  "e.cannot_hide_all": "The last visible column cannot be hidden.",
+  "e.fmt_scientific": "Scientific",
+  "e.fmt_elapsed": "Elapsed time",
+  "e.fmt_custom": "Custom",
+  "e.fmt_elapsed_base": "The cell value counts",
+  "e.fmt_elapsed_h": "hours \u2192 h:mm:ss",
+  "e.fmt_elapsed_m": "minutes \u2192 h:mm:ss",
+  "e.fmt_elapsed_s": "seconds \u2192 h:mm:ss",
+  "e.fmt_elapsed_help": "Hours are not wrapped at 24, so 27.5 hours shows as 27:30:00.",
+  "e.fmt_unit": "Unit",
+  "e.fmt_unit_help": "Shown after the number, for display only. The value is never converted.",
+  "e.fmt_pattern": "Format code",
+  "e.fmt_pattern_help": 'Excel-style codes: 0 # , . % E+00 "text" and a second section after ; for negatives (positive;negative).'
 };
 
 // src/i18n/ja.ts
@@ -1713,7 +1725,19 @@ var JA = {
   "e.freeze_none": "\u306A\u3057",
   "e.freeze_n": "{0} \u5217\uFF08{1} \u5217\u307E\u3067\uFF09",
   "e.column_hidden": "{0} \u5217\u3092\u975E\u8868\u793A\u306B\u3057\u307E\u3057\u305F\u3002\u30C7\u30FC\u30BF\u306F\u30CE\u30FC\u30C8\u306B\u6B8B\u3063\u3066\u3044\u307E\u3059\u3002\u300C\u975E\u8868\u793A\u306E\u5217\u3092\u3059\u3079\u3066\u8868\u793A\u300D\u3067\u5143\u306B\u623B\u305B\u307E\u3059\u3002",
-  "e.cannot_hide_all": "\u6700\u5F8C\u306E\u8868\u793A\u5217\u306F\u975E\u8868\u793A\u306B\u3067\u304D\u307E\u305B\u3093\u3002"
+  "e.cannot_hide_all": "\u6700\u5F8C\u306E\u8868\u793A\u5217\u306F\u975E\u8868\u793A\u306B\u3067\u304D\u307E\u305B\u3093\u3002",
+  "e.fmt_scientific": "\u6307\u6570",
+  "e.fmt_elapsed": "\u7D4C\u904E\u6642\u9593",
+  "e.fmt_custom": "\u30E6\u30FC\u30B6\u30FC\u5B9A\u7FA9",
+  "e.fmt_elapsed_base": "\u30BB\u30EB\u306E\u5024\u306E\u5358\u4F4D",
+  "e.fmt_elapsed_h": "\u6642\u9593 \u2192 h:mm:ss",
+  "e.fmt_elapsed_m": "\u5206 \u2192 h:mm:ss",
+  "e.fmt_elapsed_s": "\u79D2 \u2192 h:mm:ss",
+  "e.fmt_elapsed_help": "\u6642\u9593\u306F 24 \u3067\u6298\u308A\u8FD4\u3057\u307E\u305B\u3093\u300227.5 \u6642\u9593\u306F 27:30:00 \u3068\u8868\u793A\u3055\u308C\u307E\u3059\u3002",
+  "e.fmt_unit": "\u5358\u4F4D",
+  "e.fmt_unit_help": "\u6570\u5024\u306E\u5F8C\u308D\u306B\u8868\u793A\u3057\u307E\u3059\uFF08\u8868\u793A\u306E\u307F\uFF09\u3002\u5024\u304C\u63DB\u7B97\u3055\u308C\u308B\u3053\u3068\u306F\u3042\u308A\u307E\u305B\u3093\u3002",
+  "e.fmt_pattern": "\u8868\u793A\u5F62\u5F0F\u30B3\u30FC\u30C9",
+  "e.fmt_pattern_help": 'Excel \u3068\u540C\u69D8\u306E\u30B3\u30FC\u30C9: 0 # , . % E+00 "\u6587\u5B57\u5217"\u3001; \u306E\u5F8C\u308D\u306B\u8CA0\u6570\u7528\u306E\u30BB\u30AF\u30B7\u30E7\u30F3\uFF08\u6B63;\u8CA0\uFF09'
 };
 
 // src/i18n/index.ts
@@ -2434,6 +2458,16 @@ var formulaClock = () => /* @__PURE__ */ new Date();
 function setNoteTableResolver(fn) {
   noteTableResolver = fn;
 }
+var CLOCK_RE = /\b(TODAY|NOW)\s*\(/i;
+var clockRefresh = false;
+function withClockRefresh(fn) {
+  clockRefresh = true;
+  try {
+    return fn();
+  } finally {
+    clockRefresh = false;
+  }
+}
 function docFormulaContext(lines, ln2) {
   let tables = null;
   return {
@@ -2480,6 +2514,7 @@ function recalcCalcs(lines) {
         }
         const formula = parsed.formula ?? (looksLikeFormula(parsed.inner) ? parsed.inner : null);
         if (!formula) continue;
+        if (parsed.formula && !clockRefresh && CLOCK_RE.test(formula)) continue;
         if (grid === void 0) grid = tableGrid(work, i);
         if (!grid) continue;
         if (hidden === void 0) hidden = filteredRows(work, i);
@@ -9616,6 +9651,7 @@ var EnhancedFeatures = class {
     const f = this.app.workspace.getActiveFile();
     if (!f) return;
     this.noteCache.clear();
+    this.host.clockRefreshOnce = true;
     this.host.scheduleRecalc(f.path, 0);
     new import_obsidian.Notice(t("e.recalc_done"));
   }
@@ -10770,6 +10806,8 @@ var PowerTablesPlugin = class extends import_obsidian2.Plugin {
     this.fmtModal = null;
     this.hiderView = buildTagHider(this);
     this.hiderExtension = [hiderInstalled.of(true), this.hiderView];
+    /** Set by the Recalculate command: the next settle pass updates TODAY()/NOW(). */
+    this.clockRefreshOnce = false;
   }
   get plugin() {
     return this;
@@ -14427,7 +14465,9 @@ var PowerTablesPlugin = class extends import_obsidian2.Plugin {
     const work = lines.slice();
     const sEdits = applyStickyFormats(work, skip);
     for (const e of sEdits) work[e.line] = e.text;
-    const cEdits = recalcCalcs(work);
+    const refresh = this.clockRefreshOnce;
+    this.clockRefreshOnce = false;
+    const cEdits = refresh ? withClockRefresh(() => recalcCalcs(work)) : recalcCalcs(work);
     for (const e of cEdits) work[e.line] = e.text;
     const rEdits = applyLiveRules(work);
     for (const e of rEdits) work[e.line] = e.text;
@@ -16302,7 +16342,10 @@ var FormatCellsModal = class extends import_obsidian2.Modal {
       ["currency", t("m.currency")],
       ["percent", t("m.percent")],
       ["date", t("m.date")],
-      ["time", t("m.time")]
+      ["time", t("m.time")],
+      ["scientific", t("e.fmt_scientific")],
+      ["elapsed", t("e.fmt_elapsed")],
+      ["custom", t("e.fmt_custom")]
     ];
     for (const [kind, lbl] of defs) {
       const b = kinds.createEl("button", { cls: "ptb-mode", text: lbl });
@@ -16423,6 +16466,36 @@ var FormatCellsModal = class extends import_obsidian2.Modal {
       );
       return;
     }
+    if (s.kind === "elapsed") {
+      this.chipRow(
+        o,
+        t("e.fmt_elapsed_base"),
+        ["h", "m", "s"],
+        s.elapsedBase ?? "h",
+        (id) => s.elapsedBase = id,
+        (id) => t("e.fmt_elapsed_" + id)
+      );
+      o.createDiv({ cls: "setting-item-description", text: t("e.fmt_elapsed_help") });
+      return;
+    }
+    const unitRow = () => new import_obsidian2.Setting(o).setName(t("e.fmt_unit")).setDesc(t("e.fmt_unit_help")).addText((tx) => {
+      tx.setPlaceholder("mm").setValue(s.unit ?? "");
+      tx.inputEl.addEventListener("input", () => {
+        s.unit = tx.getValue().replace(/[|:<>"\d]/g, "").trim().slice(0, 12) || void 0;
+        this.sampleEl.setText(this.sampleText());
+      });
+    });
+    if (s.kind === "custom") {
+      new import_obsidian2.Setting(o).setName(t("e.fmt_pattern")).setDesc(t("e.fmt_pattern_help")).addText((tx) => {
+        tx.setPlaceholder('#,##0.00" kg";(#,##0.00" kg")').setValue(s.pattern ?? "0.00");
+        tx.inputEl.addEventListener("input", () => {
+          s.pattern = tx.getValue() || "0";
+          this.sampleEl.setText(this.sampleText());
+        });
+      });
+      unitRow();
+      return;
+    }
     if (s.kind === "currency") {
       o.createDiv({ cls: "ptb-label", text: t("m.symbol") });
       const row = o.createDiv({ cls: "ptb-fmt-chips" });
@@ -16467,7 +16540,8 @@ var FormatCellsModal = class extends import_obsidian2.Modal {
         })
       );
     }
-    if (s.kind !== "percent") {
+    if (s.kind === "number" || s.kind === "scientific") unitRow();
+    if (s.kind !== "percent" && s.kind !== "scientific") {
       o.createDiv({ cls: "ptb-label", text: t("m.negative_numbers") });
       const row = o.createDiv({ cls: "ptb-fmt-chips" });
       const negSample = -Math.abs(this.numValue);
