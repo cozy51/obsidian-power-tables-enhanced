@@ -2045,3 +2045,9 @@ body.ptb-drawing-erase :is(.markdown-rendered, .cm-table-widget) table :is(td, t
 th.pte-frozen {
 	z-index: 3;
 }
+
+/* cells a formula reads, outlined while the formula is edited */
+.pte-refhl {
+	box-shadow: inset 0 0 0 2px var(--pte-ref-color, var(--interactive-accent));
+	background-image: linear-gradient(color-mix(in srgb, var(--pte-ref-color, var(--interactive-accent)) 10%, transparent), color-mix(in srgb, var(--pte-ref-color, var(--interactive-accent)) 10%, transparent));
+}

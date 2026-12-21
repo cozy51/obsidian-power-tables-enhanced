@@ -1913,6 +1913,32 @@ function signatureParts(name, arg) {
   } else if (args[active] === "\u2026") active = Math.max(0, active - 1);
   return { head: name, args: args.map((text, i) => ({ text, active: i === active })) };
 }
+var colNum = (letters) => {
+  let n = 0;
+  for (const ch of letters.toUpperCase()) n = n * 26 + (ch.charCodeAt(0) - 64);
+  return n - 1;
+};
+function formulaRefBoxes(src) {
+  if (!src.startsWith("=")) return [];
+  const text = src.replace(/"[^"]*"|'[^']*'/g, (m2) => " ".repeat(m2.length));
+  const out = [];
+  const seen = /* @__PURE__ */ new Set();
+  const re = /(\]?[A-Za-z_\u3040-\u30ff\u3400-\u9fff][\w\u3040-\u30ff\u3400-\u9fff]*!)?\$?([A-Za-z]{1,3})\$?(\d{1,6})(?::\$?([A-Za-z]{1,3})\$?(\d{1,6}))?(?![\w(])/g;
+  let m;
+  while (m = re.exec(text)) {
+    if (m[1]) continue;
+    const before = text[m.index - 1] ?? "";
+    if (/[\w.]/.test(before)) continue;
+    const a = { r: +m[3] - 1, c: colNum(m[2]) };
+    const b = m[4] ? { r: +m[5] - 1, c: colNum(m[4]) } : a;
+    const box2 = { r1: Math.min(a.r, b.r), c1: Math.min(a.c, b.c), r2: Math.max(a.r, b.r), c2: Math.max(a.c, b.c) };
+    const key = `${box2.r1},${box2.c1},${box2.r2},${box2.c2}`;
+    if (seen.has(key)) continue;
+    seen.add(key);
+    out.push(box2);
+  }
+  return out;
+}
 
 // src/enhanced/features.ts
 var import_obsidian = require("obsidian");
@@ -14932,6 +14958,7 @@ var PanelUI = class {
       this.formulaInput.setSelectionRange(caret, caret);
       this.formulaInput.focus();
       this.markPointMode();
+      this.refHighlight();
     };
     this.scopeBtns = [];
     this.tflagBtns = [];
@@ -14963,6 +14990,31 @@ var PanelUI = class {
     this.acIndex = 0;
     this.acRender();
     this.argHintUpdate();
+    this.refHighlight();
+  }
+  /** Enhanced: outline each cell or range the formula reads, one colour per
+   *  reference, the way Excel does while a formula is being edited. */
+  refHighlight(clear = false) {
+    const tbl = this.fxTableEl;
+    document.body.querySelectorAll(".pte-refhl").forEach((el2) => {
+      el2.removeClass("pte-refhl");
+      el2.style.removeProperty("--pte-ref-color");
+    });
+    if (clear || !tbl || !tbl.isConnected) return;
+    const boxes = formulaRefBoxes(this.formulaInput.value);
+    if (!boxes.length) return;
+    const colors = ["#2f6fdf", "#d9480f", "#2b8a3e", "#ae3ec9", "#c92a2a", "#0c8599"];
+    const rows = Array.from(tbl.querySelectorAll("tr"));
+    boxes.slice(0, 24).forEach((b, k) => {
+      for (let r = b.r1; r <= Math.min(b.r2, rows.length - 1); r++) {
+        const cells = Array.from(rows[r].children);
+        for (let c = b.c1; c <= Math.min(b.c2, cells.length - 1); c++) {
+          if (cells[c].hasClass("pte-refhl")) continue;
+          cells[c].addClass("pte-refhl");
+          cells[c].style.setProperty("--pte-ref-color", colors[k % colors.length]);
+        }
+      }
+    });
   }
   /** Excel's argument tooltip: the signature of the call the caret is in,
    *  the current argument in bold, and what the function does. */
@@ -15107,11 +15159,13 @@ var PanelUI = class {
     this.formulaInput.addEventListener("focus", () => {
       document.addEventListener("mousedown", this.onPointDown, true);
       this.markPointMode();
+      this.refHighlight();
     });
     this.formulaInput.addEventListener("blur", () => {
       document.removeEventListener("mousedown", this.onPointDown, true);
       this.acClose();
       this.argHintEl?.removeClass("is-open");
+      this.refHighlight(true);
       this.formulaInput.removeClass("is-pointing");
       this.commitFx();
     });

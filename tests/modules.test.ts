@@ -249,3 +249,12 @@ section("TODAY/NOW do not rewrite notes on their own");
 	ok(C.recalcCalcs(typed)[0]?.text.includes("2026-01-02"), "a newly typed =TODAY() is evaluated at once");
 	C.setFormulaClock(() => new Date());
 }
+
+section("formula reference colouring");
+{
+	const { formulaRefBoxes } = require("../src/enhanced/fnhelp") as typeof import("../src/enhanced/fnhelp");
+	eq(JSON.stringify(formulaRefBoxes("=SUM(B2:C4)+$A$1")), JSON.stringify([{ r1: 1, c1: 1, r2: 3, c2: 2 }, { r1: 0, c1: 0, r2: 0, c2: 0 }]), "range and absolute cell");
+	eq(formulaRefBoxes('=sales!B2+[N]x!C3+"A1"+LOG10(2)').length, 0, "other tables, quoted text and function names are skipped");
+	eq(formulaRefBoxes("=A1+A1").length, 1, "duplicates collapse");
+	eq(JSON.stringify(formulaRefBoxes("=D9:B2")), JSON.stringify([{ r1: 1, c1: 1, r2: 8, c2: 3 }]), "reversed range normalised");
+}

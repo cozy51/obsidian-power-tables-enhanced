@@ -31,7 +31,7 @@ class Notice extends ObsidianNotice {
 }
 
 import { t as tr, storeLangSetting, LANG_STORAGE_KEY } from "./i18n";
-import { FN_SIGNATURES, fnDescription, activeCall, signatureParts } from "./enhanced/fnhelp";
+import { FN_SIGNATURES, fnDescription, activeCall, signatureParts, formulaRefBoxes } from "./enhanced/fnhelp";
 import { EnhancedFeatures, DEFAULT_ENHANCED, buildApi, type PowerTablesEnhancedApi } from "./enhanced/features";
 import { Facet, RangeSetBuilder, StateEffect } from "@codemirror/state";
 import { Decoration, DecorationSet, EditorView, ViewPlugin, ViewUpdate } from "@codemirror/view";
@@ -5616,6 +5616,7 @@ class PanelUI {
 		this.formulaInput.setSelectionRange(caret, caret);
 		this.formulaInput.focus();
 		this.markPointMode();
+		this.refHighlight();
 	};
 
 	private acClose() {
@@ -5629,6 +5630,32 @@ class PanelUI {
 		this.acIndex = 0;
 		this.acRender();
 		this.argHintUpdate();
+		this.refHighlight();
+	}
+
+	/** Enhanced: outline each cell or range the formula reads, one colour per
+	 *  reference, the way Excel does while a formula is being edited. */
+	private refHighlight(clear = false) {
+		const tbl = this.fxTableEl;
+		document.body.querySelectorAll<HTMLElement>(".pte-refhl").forEach((el) => {
+			el.removeClass("pte-refhl");
+			el.style.removeProperty("--pte-ref-color");
+		});
+		if (clear || !tbl || !tbl.isConnected) return;
+		const boxes = formulaRefBoxes(this.formulaInput.value);
+		if (!boxes.length) return;
+		const colors = ["#2f6fdf", "#d9480f", "#2b8a3e", "#ae3ec9", "#c92a2a", "#0c8599"];
+		const rows = Array.from(tbl.querySelectorAll("tr"));
+		boxes.slice(0, 24).forEach((b, k) => {
+			for (let r = b.r1; r <= Math.min(b.r2, rows.length - 1); r++) {
+				const cells = Array.from(rows[r].children) as HTMLElement[];
+				for (let c = b.c1; c <= Math.min(b.c2, cells.length - 1); c++) {
+					if (cells[c].hasClass("pte-refhl")) continue;
+					cells[c].addClass("pte-refhl");
+					cells[c].style.setProperty("--pte-ref-color", colors[k % colors.length]);
+				}
+			}
+		});
 	}
 
 	/** Excel's argument tooltip: the signature of the call the caret is in,
@@ -5825,11 +5852,13 @@ class PanelUI {
 			// move focus and fire the blur that commits
 			document.addEventListener("mousedown", this.onPointDown, true);
 			this.markPointMode();
+			this.refHighlight();
 		});
 		this.formulaInput.addEventListener("blur", () => {
 			document.removeEventListener("mousedown", this.onPointDown, true);
 			this.acClose();
 			this.argHintEl?.removeClass("is-open");
+			this.refHighlight(true);
 			this.formulaInput.removeClass("is-pointing");
 			this.commitFx();
 		});

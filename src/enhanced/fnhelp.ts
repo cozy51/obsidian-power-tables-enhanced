@@ -152,3 +152,42 @@ export function signatureParts(name: string, arg: number): { head: string; args:
 	} else if (args[active] === "…") active = Math.max(0, active - 1);
 	return { head: name, args: args.map((text, i) => ({ text, active: i === active })) };
 }
+
+export interface RefBox {
+	r1: number;
+	c1: number;
+	r2: number;
+	c2: number;
+}
+
+const colNum = (letters: string) => {
+	let n = 0;
+	for (const ch of letters.toUpperCase()) n = n * 26 + (ch.charCodeAt(0) - 64);
+	return n - 1;
+};
+
+/** The cells and ranges a formula reads from its own table, as 0-based grid
+ *  boxes (row 0 is the header), in order of first appearance, for colouring
+ *  them while the formula is edited. References into other tables
+ *  (sales!B2, [Note]id!B2) and text in quotes are left out. */
+export function formulaRefBoxes(src: string): RefBox[] {
+	if (!src.startsWith("=")) return [];
+	const text = src.replace(/"[^"]*"|'[^']*'/g, (m) => " ".repeat(m.length));
+	const out: RefBox[] = [];
+	const seen = new Set<string>();
+	const re = /(\]?[A-Za-z_\u3040-\u30ff\u3400-\u9fff][\w\u3040-\u30ff\u3400-\u9fff]*!)?\$?([A-Za-z]{1,3})\$?(\d{1,6})(?::\$?([A-Za-z]{1,3})\$?(\d{1,6}))?(?![\w(])/g;
+	let m: RegExpExecArray | null;
+	while ((m = re.exec(text))) {
+		if (m[1]) continue;
+		const before = text[m.index - 1] ?? "";
+		if (/[\w.]/.test(before)) continue;
+		const a = { r: +m[3] - 1, c: colNum(m[2]) };
+		const b = m[4] ? { r: +m[5] - 1, c: colNum(m[4]) } : a;
+		const box = { r1: Math.min(a.r, b.r), c1: Math.min(a.c, b.c), r2: Math.max(a.r, b.r), c2: Math.max(a.c, b.c) };
+		const key = `${box.r1},${box.c1},${box.r2},${box.c2}`;
+		if (seen.has(key)) continue;
+		seen.add(key);
+		out.push(box);
+	}
+	return out;
+}
