@@ -7050,3 +7050,70 @@ export function selectionStatsFull(
 		max: nums.length ? Math.max(...nums) : null,
 	};
 }
+
+/* ---------------- Enhanced: frozen and hidden columns ----------------
+   Both are view settings, stored as tokens of the table's data-tbl tag:
+   "freeze=1" pins the first column(s) while scrolling sideways, and
+   "hide=B.D" hides columns B and D on screen. Nothing is removed from the
+   Markdown, so with the plugin off every column is still there. */
+
+export interface TableView {
+	freeze: number;
+	hide: number[];
+}
+
+export function tableViewFromTag(tag: string | null): TableView {
+	const view: TableView = { freeze: 0, hide: [] };
+	for (const tok of (tag ?? "").split(",").map((s) => s.trim())) {
+		const f = /^freeze=(\d)$/.exec(tok);
+		if (f) view.freeze = Math.min(5, +f[1]);
+		const h = /^hide=([A-Z.]+)$/.exec(tok);
+		if (h) view.hide = [...new Set(h[1].split(".").filter(Boolean).map((l) => colIndexOf(l)))].filter((c) => c >= 0).sort((a, b) => a - b);
+	}
+	return view;
+}
+
+export function tableViewAt(lines: string[], start: number): TableView {
+	const hr = parseRow(lines[start] ?? "");
+	if (!hr || hr.isDelim) return { freeze: 0, hide: [] };
+	for (let c = 0; c < hr.cellCount; c++) {
+		const tbl = parseCellContent(hr.pieces[c + 1]).tbl;
+		if (tbl) return tableViewFromTag(tbl);
+	}
+	return { freeze: 0, hide: [] };
+}
+
+/** Change the frozen-column count and/or the hidden columns of a table. */
+export function planSetTableView(lines: string[], target: CellTargetLoc, next: Partial<TableView>): EditPlan | null {
+	const ln = locateLine(lines, target);
+	if (ln == null) return null;
+	const { start, delimIdx } = tableBounds(lines, ln);
+	if (delimIdx <= start) return null;
+	const hr = parseRow(lines[start]);
+	if (!hr || hr.isDelim) return null;
+	let cell = 0;
+	for (let c = 0; c < hr.cellCount; c++) {
+		if (parseCellContent(hr.pieces[c + 1]).tbl) {
+			cell = c;
+			break;
+		}
+	}
+	const parsed = parseCellContent(hr.pieces[cell + 1]);
+	const cur = tableViewFromTag(parsed.tbl);
+	const view: TableView = { freeze: next.freeze ?? cur.freeze, hide: next.hide ?? cur.hide };
+	// never hide every column: the table would vanish with no handle to bring it back
+	const hide = [...new Set(view.hide)].filter((c) => c >= 0 && c < hr.cellCount).sort((a, b) => a - b);
+	if (hide.length >= hr.cellCount) return null;
+	const foreign = foreignTableTokens(parsed.tbl).filter((t) => !/^(freeze|hide)=/.test(t));
+	if (view.freeze > 0) foreign.push(`freeze=${Math.min(5, view.freeze)}`);
+	if (hide.length) foreign.push(`hide=${hide.map((c) => colLetterOf(c)).join(".")}`);
+	const flags = parsed.tbl ? parseTableFlagTag(parsed.tbl) : {};
+	const tag = composeTableTag(flags, tableIdFromTag(parsed.tbl), foreign);
+	if ((parsed.tbl ?? null) === tag) return { edits: [], cursorLine: ln, cursorCh: cursorForCol(lines[ln], target.col) };
+	const rebuilt = buildCellContent(parsed.inner, parsed.bg, parsed.fg, parsed.calc, parsed.formula, parsed.borders, parsed.fmt, parsed.hl, {
+		...parsed,
+		tbl: tag,
+	});
+	hr.pieces[cell + 1] = rebuilt ? ` ${rebuilt} ` : "   ";
+	return { edits: [{ line: start, text: hr.prefix + hr.pieces.join("|") }], cursorLine: ln, cursorCh: cursorForCol(lines[ln], target.col) };
+}

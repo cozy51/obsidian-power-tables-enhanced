@@ -220,3 +220,19 @@ section("formula help");
 	eq(sp.args.find((a) => a.active)?.text, "[number2]", "variadic tail keeps the last named argument active");
 	eq(signatureParts("VLOOKUP", 2)!.args[2].active, true, "third argument active");
 }
+
+section("frozen and hidden columns");
+{
+	const { planSetTableView, tableViewAt, planSetTableId, tableIdAt } = require("../src/cells") as typeof import("../src/cells");
+	const t0 = ["| a | b | c |", "| --- | --- | --- |", "| 1 | 2 | 3 |"];
+	const named = applyPlan(t0, planSetTableId(t0, { line: 2, col: 0, expect: null }, "sales")!);
+	const v1 = applyPlan(named, planSetTableView(named, { line: 2, col: 0, expect: null }, { freeze: 1, hide: [2, 1, 2] })!);
+	const view = tableViewAt(v1, 0);
+	eq(view.freeze, 1, "freeze count stored");
+	eq(view.hide.join(","), "1,2", "hidden columns stored, sorted and de-duplicated");
+	eq(tableIdAt(v1, 0), "sales", "table name kept");
+	ok(v1[2] === t0[2], "data rows untouched");
+	eq(planSetTableView(v1, { line: 2, col: 0, expect: null }, { hide: [0, 1, 2] }), null, "hiding every column is refused");
+	const back = applyPlan(v1, planSetTableView(v1, { line: 2, col: 0, expect: null }, { freeze: 0, hide: [] })!);
+	eq(back.join("\n"), named.join("\n"), "clearing restores the previous markup");
+}

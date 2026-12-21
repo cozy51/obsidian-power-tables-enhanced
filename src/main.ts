@@ -163,6 +163,10 @@ import {
 	sanitizeColor,
 	selectionStats,
 	selectionStatsFull,
+	tableViewFromTag,
+	tableViewAt,
+	planSetTableView,
+	type TableView,
 	formatFormulaResult,
 	tableBounds,
 	tableFromRows,
@@ -1826,6 +1830,35 @@ export default class PowerTablesPlugin extends Plugin {
 			tbl.toggleClass("ptb-t-" + f, flags[f] === true);
 			tbl.toggleClass("ptb-t-no" + f, flags[f] === false);
 		}
+		this.applyTableView(tbl, tableViewFromTag(tag));
+	}
+
+	/** Enhanced: frozen first columns and hidden columns. Only the screen
+	 *  changes; the observer watches child lists, not attributes, so these
+	 *  writes cannot re-trigger the scan that called this. */
+	private applyTableView(tbl: HTMLElement, view: TableView) {
+		const had = tbl.hasAttribute("data-pte-view");
+		if (!view.freeze && !view.hide.length && !had) return;
+		if (view.freeze || view.hide.length) tbl.setAttribute("data-pte-view", "");
+		else tbl.removeAttribute("data-pte-view");
+		const rows = Array.from(tbl.querySelectorAll("tr"));
+		const first = rows[0] ? (Array.from(rows[0].children) as HTMLElement[]) : [];
+		const lefts: number[] = [];
+		let acc = 0;
+		first.forEach((cell, c) => {
+			lefts[c] = acc;
+			if (!view.hide.includes(c)) acc += cell.offsetWidth;
+		});
+		for (const tr of rows) {
+			(Array.from(tr.children) as HTMLElement[]).forEach((cell, c) => {
+				const hide = view.hide.includes(c);
+				if (cell.hasClass("pte-col-hidden") !== hide) cell.toggleClass("pte-col-hidden", hide);
+				const frozen = c < view.freeze && !hide;
+				if (cell.hasClass("pte-frozen") !== frozen) cell.toggleClass("pte-frozen", frozen);
+				const left = frozen ? `${lefts[c] ?? 0}px` : "";
+				if (cell.style.left !== left) cell.style.left = left;
+			});
+		}
 	}
 
 	private applyTableFlags() {
@@ -3123,6 +3156,7 @@ export default class PowerTablesPlugin extends Plugin {
 			);
 			sub.addItem((i) => i.setTitle(tr("m.copy_as_csv")).setIcon("copy").onClick(() => run(() => this.copyTableCsv())));
 		});
+		this.flyout(menu, tr("e.menu_enhanced"), "sparkles", (sub) => this.enhanced.fillMenu(sub, (fn) => run(fn)));
 
 		menu.addSeparator();
 		menu.addItem((i) =>

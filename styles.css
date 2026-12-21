@@ -2031,3 +2031,17 @@ body.ptb-drawing-erase :is(.markdown-rendered, .cm-table-widget) table :is(td, t
 	color: var(--text-muted);
 	margin-top: 2px;
 }
+
+/* frozen and hidden columns (view only; the Markdown keeps every column) */
+.pte-col-hidden {
+	display: none !important;
+}
+.pte-frozen {
+	position: sticky;
+	z-index: 2;
+	background-color: var(--background-primary);
+	box-shadow: inset -1px 0 0 var(--background-modifier-border);
+}
+th.pte-frozen {
+	z-index: 3;
+}

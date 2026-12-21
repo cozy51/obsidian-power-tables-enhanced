@@ -10,6 +10,7 @@
 import {
 	App,
 	Editor,
+	Menu,
 	MarkdownPostProcessorContext,
 	MarkdownRenderChild,
 	MarkdownView,
@@ -43,6 +44,9 @@ import {
 	parseCellContent,
 	DEFAULT_UNITS,
 	parseUnitSetting,
+	planSetTableView,
+	tableViewAt,
+	colLetterOf,
 } from "../cells";
 import { ValidationSpec, ValType, planSetValidation, tableViolations, validateCell, validationAt } from "./validation";
 import { CHART_TYPES, ChartSpec, DEFAULT_SPEC, formatChartSpec, formatRefLines, parseRefLines, parseChartSpec, parseTableRef } from "../chart/spec";
@@ -198,6 +202,9 @@ export class EnhancedFeatures {
 		p.addCommand({ id: "pte-cell-style", icon: "type", name: t("e.cmd_cell_style"), callback: () => this.openCellStyleModal() });
 		p.addCommand({ id: "pte-clear-formats", icon: "eraser", name: t("e.cmd_clear_formats"), callback: () => void this.clearFormats() });
 		p.addCommand({ id: "pte-insert-chart", icon: "bar-chart-3", name: t("e.cmd_insert_chart"), callback: () => this.openChartModal(null) });
+		p.addCommand({ id: "pte-freeze", icon: "pin", name: t("e.cmd_freeze"), callback: () => this.openFreezeMenu() });
+		p.addCommand({ id: "pte-hide-column", icon: "eye-off", name: t("e.cmd_hide_column"), callback: () => void this.hideColumn() });
+		p.addCommand({ id: "pte-show-columns", icon: "eye", name: t("e.cmd_show_columns"), callback: () => void this.showAllColumns() });
 		p.addCommand({ id: "pte-recalc", icon: "refresh-cw", name: t("e.cmd_recalc"), callback: () => this.recalcActive() });
 		p.addCommand({ id: "pte-export-xlsx", icon: "file-spreadsheet", name: t("e.cmd_export_xlsx"), callback: () => void this.exportTable("xlsx") });
 		p.addCommand({ id: "pte-export-csv", icon: "file-down", name: t("e.cmd_export_csv"), callback: () => void this.exportTable("csv") });
@@ -226,6 +233,66 @@ export class EnhancedFeatures {
 		this.noteCache.clear();
 		this.host.scheduleRecalc(f.path, 0);
 		new Notice(t("e.recalc_done"));
+	}
+
+	/* ---------------- right-click menu ---------------- */
+
+	fillMenu(sub: Menu, run: (fn: () => unknown) => void): void {
+		const item = (title: string, icon: string, fn: () => unknown) => sub.addItem((i) => i.setTitle(title).setIcon(icon).onClick(() => run(fn)));
+		item(t("e.cmd_cell_style"), "type", () => this.openCellStyleModal());
+		item(t("e.cmd_clear_formats"), "eraser", () => this.clearFormats());
+		sub.addSeparator();
+		item(t("e.cmd_validation"), "shield-check", () => this.openValidationModal());
+		item(t("e.cmd_check_validation"), "list-checks", () => this.reportViolations());
+		sub.addSeparator();
+		item(t("e.cmd_table_id"), "tag", () => this.openTableIdModal());
+		item(t("e.cmd_freeze"), "pin", () => this.openFreezeMenu());
+		item(t("e.cmd_hide_column"), "eye-off", () => this.hideColumn());
+		item(t("e.cmd_show_columns"), "eye", () => this.showAllColumns());
+		sub.addSeparator();
+		item(t("e.cmd_insert_chart"), "bar-chart-3", () => this.openChartModal(null));
+		item(t("e.cmd_export_xlsx"), "file-spreadsheet", () => this.exportTable("xlsx"));
+		item(t("e.cmd_export_csv"), "file-down", () => this.exportTable("csv"));
+		item(t("e.cmd_recalc"), "refresh-cw", () => this.recalcActive());
+	}
+
+	/* ---------------- frozen / hidden columns ---------------- */
+
+	openFreezeMenu(): void {
+		const tg = this.target();
+		if (!tg) return;
+		const lines = this.linesOf(tg);
+		if (!lines) return;
+		const cur = tableViewAt(lines, tableBounds(lines, tg.line).start).freeze;
+		const m = new Modal(this.app);
+		m.titleEl.setText(t("e.freeze_title"));
+		m.contentEl.createEl("p", { cls: "setting-item-description", text: t("e.freeze_help") });
+		new Setting(m.contentEl).setName(t("e.freeze_count")).addDropdown((d) => {
+			d.addOption("0", t("e.freeze_none"));
+			for (let n = 1; n <= 5; n++) d.addOption(String(n), t("e.freeze_n", n, colLetterOf(n - 1)));
+			d.setValue(String(cur)).onChange(async (v) => {
+				m.close();
+				await this.host.runPlan(tg, (ls) => planSetTableView(ls, tg, { freeze: +v }));
+			});
+		});
+		m.open();
+	}
+
+	async hideColumn(): Promise<void> {
+		const tg = this.target();
+		if (!tg) return;
+		const lines = this.linesOf(tg);
+		if (!lines) return;
+		const cur = tableViewAt(lines, tableBounds(lines, tg.line).start).hide;
+		const plan = await this.host.runPlan(tg, (ls) => planSetTableView(ls, tg, { hide: [...cur, tg.col] }));
+		if (plan) new Notice(t("e.column_hidden", colLetterOf(tg.col)));
+		else new Notice(t("e.cannot_hide_all"));
+	}
+
+	async showAllColumns(): Promise<void> {
+		const tg = this.target();
+		if (!tg) return;
+		await this.host.runPlan(tg, (ls) => planSetTableView(ls, tg, { hide: [] }));
 	}
 
 	/* ---------------- table name ---------------- */

@@ -856,7 +856,18 @@ var EN = {
   "f.WEEKDAY": "Day of the week as a number (1 = Sunday).",
   "f.WORKDAY": "The date a number of working days away.",
   "f.XLOOKUP": "Finds a value and returns the matching item from another range.",
-  "f.YEAR": "Year of a date."
+  "f.YEAR": "Year of a date.",
+  "e.menu_enhanced": "Enhanced",
+  "e.cmd_freeze": "Freeze columns\u2026",
+  "e.cmd_hide_column": "Hide this column",
+  "e.cmd_show_columns": "Show all hidden columns",
+  "e.freeze_title": "Freeze columns",
+  "e.freeze_help": "The first columns stay in view while the table scrolls sideways. Stored with the table; only the screen changes.",
+  "e.freeze_count": "Columns to freeze",
+  "e.freeze_none": "None",
+  "e.freeze_n": "{0} (up to column {1})",
+  "e.column_hidden": 'Column {0} is hidden. Its data stays in the note; use "Show all hidden columns" to bring it back.',
+  "e.cannot_hide_all": "The last visible column cannot be hidden."
 };
 
 // src/i18n/ja.ts
@@ -1691,7 +1702,18 @@ var JA = {
   "f.WEEKDAY": "\u66DC\u65E5\u3092\u6570\u5024\u3067\u8FD4\u3057\u307E\u3059\uFF081 = \u65E5\u66DC\u65E5\uFF09\u3002",
   "f.WORKDAY": "\u6307\u5B9A\u3057\u305F\u7A3C\u50CD\u65E5\u6570\u3060\u3051\u5F8C\uFF08\u524D\uFF09\u306E\u65E5\u4ED8\u3092\u8FD4\u3057\u307E\u3059\u3002",
   "f.XLOOKUP": "\u5024\u3092\u691C\u7D22\u3057\u3001\u5225\u306E\u7BC4\u56F2\u306E\u5BFE\u5FDC\u3059\u308B\u5024\u3092\u8FD4\u3057\u307E\u3059\u3002",
-  "f.YEAR": "\u65E5\u4ED8\u306E\u5E74\u3092\u8FD4\u3057\u307E\u3059\u3002"
+  "f.YEAR": "\u65E5\u4ED8\u306E\u5E74\u3092\u8FD4\u3057\u307E\u3059\u3002",
+  "e.menu_enhanced": "\u62E1\u5F35\u6A5F\u80FD",
+  "e.cmd_freeze": "\u5217\u306E\u56FA\u5B9A\u2026",
+  "e.cmd_hide_column": "\u3053\u306E\u5217\u3092\u975E\u8868\u793A",
+  "e.cmd_show_columns": "\u975E\u8868\u793A\u306E\u5217\u3092\u3059\u3079\u3066\u8868\u793A",
+  "e.freeze_title": "\u5217\u306E\u56FA\u5B9A",
+  "e.freeze_help": "\u6A2A\u30B9\u30AF\u30ED\u30FC\u30EB\u3057\u3066\u3082\u5148\u982D\u306E\u5217\u304C\u8868\u793A\u3055\u308C\u305F\u307E\u307E\u306B\u306A\u308A\u307E\u3059\u3002\u8A2D\u5B9A\u306F\u8868\u306B\u4FDD\u5B58\u3055\u308C\u3001\u5909\u308F\u308B\u306E\u306F\u8868\u793A\u3060\u3051\u3067\u3059\u3002",
+  "e.freeze_count": "\u56FA\u5B9A\u3059\u308B\u5217",
+  "e.freeze_none": "\u306A\u3057",
+  "e.freeze_n": "{0} \u5217\uFF08{1} \u5217\u307E\u3067\uFF09",
+  "e.column_hidden": "{0} \u5217\u3092\u975E\u8868\u793A\u306B\u3057\u307E\u3057\u305F\u3002\u30C7\u30FC\u30BF\u306F\u30CE\u30FC\u30C8\u306B\u6B8B\u3063\u3066\u3044\u307E\u3059\u3002\u300C\u975E\u8868\u793A\u306E\u5217\u3092\u3059\u3079\u3066\u8868\u793A\u300D\u3067\u5143\u306B\u623B\u305B\u307E\u3059\u3002",
+  "e.cannot_hide_all": "\u6700\u5F8C\u306E\u8868\u793A\u5217\u306F\u975E\u8868\u793A\u306B\u3067\u304D\u307E\u305B\u3093\u3002"
 };
 
 // src/i18n/index.ts
@@ -6941,6 +6963,57 @@ function selectionStatsFull(lines, targets) {
     max: nums.length ? Math.max(...nums) : null
   };
 }
+function tableViewFromTag(tag) {
+  const view = { freeze: 0, hide: [] };
+  for (const tok of (tag ?? "").split(",").map((s) => s.trim())) {
+    const f = /^freeze=(\d)$/.exec(tok);
+    if (f) view.freeze = Math.min(5, +f[1]);
+    const h = /^hide=([A-Z.]+)$/.exec(tok);
+    if (h) view.hide = [...new Set(h[1].split(".").filter(Boolean).map((l) => colIndexOf(l)))].filter((c) => c >= 0).sort((a, b) => a - b);
+  }
+  return view;
+}
+function tableViewAt(lines, start) {
+  const hr = parseRow(lines[start] ?? "");
+  if (!hr || hr.isDelim) return { freeze: 0, hide: [] };
+  for (let c = 0; c < hr.cellCount; c++) {
+    const tbl = parseCellContent(hr.pieces[c + 1]).tbl;
+    if (tbl) return tableViewFromTag(tbl);
+  }
+  return { freeze: 0, hide: [] };
+}
+function planSetTableView(lines, target, next) {
+  const ln2 = locateLine(lines, target);
+  if (ln2 == null) return null;
+  const { start, delimIdx } = tableBounds(lines, ln2);
+  if (delimIdx <= start) return null;
+  const hr = parseRow(lines[start]);
+  if (!hr || hr.isDelim) return null;
+  let cell = 0;
+  for (let c = 0; c < hr.cellCount; c++) {
+    if (parseCellContent(hr.pieces[c + 1]).tbl) {
+      cell = c;
+      break;
+    }
+  }
+  const parsed = parseCellContent(hr.pieces[cell + 1]);
+  const cur = tableViewFromTag(parsed.tbl);
+  const view = { freeze: next.freeze ?? cur.freeze, hide: next.hide ?? cur.hide };
+  const hide = [...new Set(view.hide)].filter((c) => c >= 0 && c < hr.cellCount).sort((a, b) => a - b);
+  if (hide.length >= hr.cellCount) return null;
+  const foreign = foreignTableTokens(parsed.tbl).filter((t2) => !/^(freeze|hide)=/.test(t2));
+  if (view.freeze > 0) foreign.push(`freeze=${Math.min(5, view.freeze)}`);
+  if (hide.length) foreign.push(`hide=${hide.map((c) => colLetterOf(c)).join(".")}`);
+  const flags = parsed.tbl ? parseTableFlagTag(parsed.tbl) : {};
+  const tag = composeTableTag(flags, tableIdFromTag(parsed.tbl), foreign);
+  if ((parsed.tbl ?? null) === tag) return { edits: [], cursorLine: ln2, cursorCh: cursorForCol(lines[ln2], target.col) };
+  const rebuilt = buildCellContent(parsed.inner, parsed.bg, parsed.fg, parsed.calc, parsed.formula, parsed.borders, parsed.fmt, parsed.hl, {
+    ...parsed,
+    tbl: tag
+  });
+  hr.pieces[cell + 1] = rebuilt ? ` ${rebuilt} ` : "   ";
+  return { edits: [{ line: start, text: hr.prefix + hr.pieces.join("|") }], cursorLine: ln2, cursorCh: cursorForCol(lines[ln2], target.col) };
+}
 
 // src/enhanced/validation.ts
 var PREFIX = "val:";
@@ -9518,6 +9591,9 @@ var EnhancedFeatures = class {
     p.addCommand({ id: "pte-cell-style", icon: "type", name: t("e.cmd_cell_style"), callback: () => this.openCellStyleModal() });
     p.addCommand({ id: "pte-clear-formats", icon: "eraser", name: t("e.cmd_clear_formats"), callback: () => void this.clearFormats() });
     p.addCommand({ id: "pte-insert-chart", icon: "bar-chart-3", name: t("e.cmd_insert_chart"), callback: () => this.openChartModal(null) });
+    p.addCommand({ id: "pte-freeze", icon: "pin", name: t("e.cmd_freeze"), callback: () => this.openFreezeMenu() });
+    p.addCommand({ id: "pte-hide-column", icon: "eye-off", name: t("e.cmd_hide_column"), callback: () => void this.hideColumn() });
+    p.addCommand({ id: "pte-show-columns", icon: "eye", name: t("e.cmd_show_columns"), callback: () => void this.showAllColumns() });
     p.addCommand({ id: "pte-recalc", icon: "refresh-cw", name: t("e.cmd_recalc"), callback: () => this.recalcActive() });
     p.addCommand({ id: "pte-export-xlsx", icon: "file-spreadsheet", name: t("e.cmd_export_xlsx"), callback: () => void this.exportTable("xlsx") });
     p.addCommand({ id: "pte-export-csv", icon: "file-down", name: t("e.cmd_export_csv"), callback: () => void this.exportTable("csv") });
@@ -9542,6 +9618,60 @@ var EnhancedFeatures = class {
     this.noteCache.clear();
     this.host.scheduleRecalc(f.path, 0);
     new import_obsidian.Notice(t("e.recalc_done"));
+  }
+  /* ---------------- right-click menu ---------------- */
+  fillMenu(sub, run) {
+    const item = (title, icon, fn) => sub.addItem((i) => i.setTitle(title).setIcon(icon).onClick(() => run(fn)));
+    item(t("e.cmd_cell_style"), "type", () => this.openCellStyleModal());
+    item(t("e.cmd_clear_formats"), "eraser", () => this.clearFormats());
+    sub.addSeparator();
+    item(t("e.cmd_validation"), "shield-check", () => this.openValidationModal());
+    item(t("e.cmd_check_validation"), "list-checks", () => this.reportViolations());
+    sub.addSeparator();
+    item(t("e.cmd_table_id"), "tag", () => this.openTableIdModal());
+    item(t("e.cmd_freeze"), "pin", () => this.openFreezeMenu());
+    item(t("e.cmd_hide_column"), "eye-off", () => this.hideColumn());
+    item(t("e.cmd_show_columns"), "eye", () => this.showAllColumns());
+    sub.addSeparator();
+    item(t("e.cmd_insert_chart"), "bar-chart-3", () => this.openChartModal(null));
+    item(t("e.cmd_export_xlsx"), "file-spreadsheet", () => this.exportTable("xlsx"));
+    item(t("e.cmd_export_csv"), "file-down", () => this.exportTable("csv"));
+    item(t("e.cmd_recalc"), "refresh-cw", () => this.recalcActive());
+  }
+  /* ---------------- frozen / hidden columns ---------------- */
+  openFreezeMenu() {
+    const tg = this.target();
+    if (!tg) return;
+    const lines = this.linesOf(tg);
+    if (!lines) return;
+    const cur = tableViewAt(lines, tableBounds(lines, tg.line).start).freeze;
+    const m = new import_obsidian.Modal(this.app);
+    m.titleEl.setText(t("e.freeze_title"));
+    m.contentEl.createEl("p", { cls: "setting-item-description", text: t("e.freeze_help") });
+    new import_obsidian.Setting(m.contentEl).setName(t("e.freeze_count")).addDropdown((d) => {
+      d.addOption("0", t("e.freeze_none"));
+      for (let n = 1; n <= 5; n++) d.addOption(String(n), t("e.freeze_n", n, colLetterOf(n - 1)));
+      d.setValue(String(cur)).onChange(async (v) => {
+        m.close();
+        await this.host.runPlan(tg, (ls) => planSetTableView(ls, tg, { freeze: +v }));
+      });
+    });
+    m.open();
+  }
+  async hideColumn() {
+    const tg = this.target();
+    if (!tg) return;
+    const lines = this.linesOf(tg);
+    if (!lines) return;
+    const cur = tableViewAt(lines, tableBounds(lines, tg.line).start).hide;
+    const plan = await this.host.runPlan(tg, (ls) => planSetTableView(ls, tg, { hide: [...cur, tg.col] }));
+    if (plan) new import_obsidian.Notice(t("e.column_hidden", colLetterOf(tg.col)));
+    else new import_obsidian.Notice(t("e.cannot_hide_all"));
+  }
+  async showAllColumns() {
+    const tg = this.target();
+    if (!tg) return;
+    await this.host.runPlan(tg, (ls) => planSetTableView(ls, tg, { hide: [] }));
   }
   /* ---------------- table name ---------------- */
   openTableIdModal() {
@@ -11575,6 +11705,34 @@ var PowerTablesPlugin = class extends import_obsidian2.Plugin {
       tbl.toggleClass("ptb-t-" + f, flags[f] === true);
       tbl.toggleClass("ptb-t-no" + f, flags[f] === false);
     }
+    this.applyTableView(tbl, tableViewFromTag(tag));
+  }
+  /** Enhanced: frozen first columns and hidden columns. Only the screen
+   *  changes; the observer watches child lists, not attributes, so these
+   *  writes cannot re-trigger the scan that called this. */
+  applyTableView(tbl, view) {
+    const had = tbl.hasAttribute("data-pte-view");
+    if (!view.freeze && !view.hide.length && !had) return;
+    if (view.freeze || view.hide.length) tbl.setAttribute("data-pte-view", "");
+    else tbl.removeAttribute("data-pte-view");
+    const rows = Array.from(tbl.querySelectorAll("tr"));
+    const first = rows[0] ? Array.from(rows[0].children) : [];
+    const lefts = [];
+    let acc = 0;
+    first.forEach((cell, c) => {
+      lefts[c] = acc;
+      if (!view.hide.includes(c)) acc += cell.offsetWidth;
+    });
+    for (const tr of rows) {
+      Array.from(tr.children).forEach((cell, c) => {
+        const hide = view.hide.includes(c);
+        if (cell.hasClass("pte-col-hidden") !== hide) cell.toggleClass("pte-col-hidden", hide);
+        const frozen = c < view.freeze && !hide;
+        if (cell.hasClass("pte-frozen") !== frozen) cell.toggleClass("pte-frozen", frozen);
+        const left = frozen ? `${lefts[c] ?? 0}px` : "";
+        if (cell.style.left !== left) cell.style.left = left;
+      });
+    }
   }
   applyTableFlags() {
     document.body.querySelectorAll("table").forEach((tbl) => this.applyFlagClasses(tbl));
@@ -12669,6 +12827,7 @@ var PowerTablesPlugin = class extends import_obsidian2.Plugin {
       );
       sub.addItem((i) => i.setTitle(t("m.copy_as_csv")).setIcon("copy").onClick(() => run(() => this.copyTableCsv())));
     });
+    this.flyout(menu, t("e.menu_enhanced"), "sparkles", (sub) => this.enhanced.fillMenu(sub, (fn) => run(fn)));
     menu.addSeparator();
     menu.addItem(
       (i) => i.setTitle(t("m.edit_value_formula")).setIcon("function-square").onClick(() => run(() => this.openFormulaModal()))
