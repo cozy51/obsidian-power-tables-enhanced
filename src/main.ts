@@ -30,7 +30,8 @@ class Notice extends ObsidianNotice {
 	}
 }
 
-import { t as tr } from "./i18n";
+import { t as tr, storeLangSetting, LANG_STORAGE_KEY } from "./i18n";
+import { EnhancedFeatures, DEFAULT_ENHANCED, buildApi, type PowerTablesEnhancedApi } from "./enhanced/features";
 import { Facet, RangeSetBuilder, StateEffect } from "@codemirror/state";
 import { Decoration, DecorationSet, EditorView, ViewPlugin, ViewUpdate } from "@codemirror/view";
 import {
@@ -160,6 +161,8 @@ import {
 	recalcCalcs,
 	sanitizeColor,
 	selectionStats,
+	selectionStatsFull,
+	formatFormulaResult,
 	tableBounds,
 	tableFromRows,
 	mergeForSave,
@@ -440,6 +443,10 @@ interface PowerTablesSettings {
 	penStyle: string;
 	penColor: string;
 	showNotifications: boolean;
+	/** Enhanced: unit suffixes recognised after numbers. */
+	units: string;
+	/** Enhanced: warn when an edit breaks a column's input rule. */
+	validationWarn: boolean;
 }
 
 const DEFAULT_SETTINGS: PowerTablesSettings = {
@@ -475,6 +482,8 @@ const DEFAULT_SETTINGS: PowerTablesSettings = {
 	penStyle: "thin",
 	penColor: "default",
 	showNotifications: true,
+	units: DEFAULT_ENHANCED.units,
+	validationWarn: DEFAULT_ENHANCED.validationWarn,
 };
 
 /** Marks editor states that already carry the tag-hider, so sub-editor injection never doubles it. */
@@ -739,9 +748,20 @@ export default class PowerTablesPlugin extends Plugin {
 	private hiderView = buildTagHider(this);
 	private hiderExtension = [hiderInstalled.of(true), this.hiderView];
 
+	/** Enhanced features (charts, file I/O, table names, input rules, cell styles). */
+	enhanced!: EnhancedFeatures;
+	/** Public API for other plugins: app.plugins.plugins["power-tables-enhanced"].api */
+	api!: PowerTablesEnhancedApi;
+	get plugin(): Plugin {
+		return this;
+	}
+
 	async onload() {
 		await this.loadSettings();
 		pluginNoticesEnabled = () => this.settings.showNotifications;
+		this.enhanced = new EnhancedFeatures(this);
+		this.enhanced.install();
+		this.api = buildApi(this.enhanced, this.manifest.version);
 
 		this.registerView(VIEW_TYPE_PT, (leaf) => new PowerTablesView(leaf, this));
 		this.addRibbonIcon("table", tr("m.power_tables"), () => void this.openPanel());
@@ -2663,6 +2683,15 @@ export default class PowerTablesPlugin extends Plugin {
 			if (cell.getAttribute("data-ptb-b") !== b) cell.setAttribute("data-ptb-b", b);
 		} else if (cell.hasAttribute("data-ptb-b")) {
 			cell.removeAttribute("data-ptb-b");
+		}
+		// Enhanced: alignment, padding and wrapping act on the cell, not on the
+		// inline span, so they are mirrored onto the <td> like the fill is.
+		for (const prop of ["text-align", "vertical-align", "padding", "white-space"]) {
+			const v = span.style.getPropertyValue(prop);
+			if (v) {
+				if (cell.style.getPropertyValue(prop) !== v) cell.style.setProperty(prop, v);
+				cell.setAttribute("data-pte-css", "");
+			}
 		}
 		if (span.classList.contains("ptb-hl")) return;
 		const bg = span.style.backgroundColor;
@@ -4938,11 +4967,11 @@ export default class PowerTablesPlugin extends Plugin {
 			["count", tr("m.count")],
 		];
 		for (const [fn, label] of fns) {
-			menu.addItem((i) => i.setTitle(`${label} (column)`).onClick(() => void this.calcInto({ fn, dir: "column" })));
+			menu.addItem((i) => i.setTitle(tr("m.label_column", label)).onClick(() => void this.calcInto({ fn, dir: "column" })));
 		}
 		menu.addSeparator();
 		for (const [fn, label] of fns) {
-			menu.addItem((i) => i.setTitle(`${label} (row)`).onClick(() => void this.calcInto({ fn, dir: "row" })));
+			menu.addItem((i) => i.setTitle(tr("m.label_row", label)).onClick(() => void this.calcInto({ fn, dir: "row" })));
 		}
 		menu.addSeparator();
 		menu.addItem((i) => i.setTitle(tr("m.freeze_value_remove_live_calc")).onClick(() => void this.freezeCalc()));
@@ -4961,7 +4990,7 @@ export default class PowerTablesPlugin extends Plugin {
 		menu.showAtPosition(at ?? this.menuAnchor(evt));
 	}
 
-	private scheduleRecalc(path: string, delay = 600) {
+	scheduleRecalc(path: string, delay = 600) {
 		const prev = this.recalcTimers.get(path);
 		if (prev != null) window.clearTimeout(prev);
 		this.recalcTimers.set(
@@ -5066,7 +5095,7 @@ export default class PowerTablesPlugin extends Plugin {
 		}
 	}
 
-	private async runPlan<P extends EditPlan>(
+	async runPlan<P extends EditPlan>(
 		t: { path: string; editor: Editor | null; fromCursor: boolean },
 		make: (lines: string[]) => P | null
 	): Promise<P | null> {
@@ -5351,11 +5380,19 @@ export default class PowerTablesPlugin extends Plugin {
 				setIcon(b, icon);
 				press(b, (s) => void this.alignColumn(align, s));
 			}
-			this.statsSum = this.statsEl.createEl("button", { cls: "ptb-stats-btn", text: "Σ Insert" });
+			this.statsSum = this.statsEl.createEl("button", { cls: "ptb-stats-btn", text: tr("m.sigma_insert") });
 			press(this.statsSum, (s) => void this.insertSelectionCalc(s, "sum"));
 			this.register(() => this.statsEl?.remove());
 		}
-		this.statsText.setText(stats ? tr("m.sum_0_avg_1_count_2", stats.sum, stats.avg, stats.count) : "");
+		const full = stats ? selectionStatsFull(sel.editor.getValue().split("\n"), sel.targets) : null;
+		const fmtN = (v: number | null) => (v == null ? "-" : formatFormulaResult(v));
+		this.statsText.setText(
+			stats && full
+				? tr("m.sum_0_avg_1_count_2", stats.sum, stats.avg, stats.count) +
+						"   ·   " +
+						tr("m.stats_extra", fmtN(full.min), fmtN(full.max), full.numeric, full.cells)
+				: ""
+		);
 		this.statsText.toggle(!!stats);
 		this.statsSum.toggle(!!stats);
 		if (!this.statsEl.isConnected) document.body.appendChild(this.statsEl);
@@ -7844,8 +7881,63 @@ class PowerTablesSettingTab extends PluginSettingTab {
 			},
 		});
 
+		const enhanced: Row[] = [
+			{
+				name: tr("e.set_language"),
+				desc: tr("e.set_language_desc"),
+				help: tr("e.set_language_help"),
+				build: (s) => {
+					let stored = "auto";
+					try {
+						stored = window.localStorage.getItem(LANG_STORAGE_KEY) ?? "auto";
+					} catch {
+						/* storage unavailable */
+					}
+					s.addDropdown((d) =>
+						d
+							.addOption("auto", tr("e.lang_auto"))
+							.addOption("ja", "日本語")
+							.addOption("en", "English")
+							.setValue(stored)
+							.onChange((v) => {
+								storeLangSetting(v as "auto" | "ja" | "en");
+								new Notice(tr("e.lang_reload"), 10000);
+							})
+					);
+				},
+			},
+			{
+				name: tr("e.set_units"),
+				desc: tr("e.set_units_desc"),
+				help: tr("e.set_units_help"),
+				build: (s) => {
+					s.addTextArea((ta) =>
+						ta.setValue(this.plugin.settings.units).onChange((v) => {
+							this.plugin.settings.units = v;
+							this.plugin.enhanced.applyUnits();
+							this.savePalette();
+						})
+					);
+				},
+			},
+			{
+				name: tr("e.set_validation_warn"),
+				desc: tr("e.set_validation_warn_desc"),
+				help: tr("e.set_validation_warn_help"),
+				build: (s) => {
+					s.addToggle((t) =>
+						t.setValue(this.plugin.settings.validationWarn).onChange(async (v) => {
+							this.plugin.settings.validationWarn = v;
+							await this.plugin.saveSettings();
+						})
+					);
+				},
+			},
+		];
+
 		return [
 			{ id: "general", label: tr("m.general"), rows: general },
+			{ id: "enhanced", label: tr("e.tab_enhanced"), rows: enhanced },
 			{ id: "panel", label: tr("m.panel"), rows: panel },
 			{ id: "appearance", label: tr("m.appearance"), rows: appearance },
 			{ id: "palette", label: tr("m.palette"), rows: palette },

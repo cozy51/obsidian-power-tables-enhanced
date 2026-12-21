@@ -433,6 +433,14 @@ let unitRe: RegExp | null = null;
 
 /** Replace the recognized units (settings). Longest first so "mm/s" is not
  *  read as "mm" followed by junk. */
+/** The units setting (comma, newline or 、 separated) as a list. */
+export function parseUnitSetting(v: string): string[] {
+	return v
+		.split(/[,\n、]/)
+		.map((s) => s.trim())
+		.filter((s) => s && s.length <= 12 && !/[\d|<>"]/.test(s));
+}
+
 export function setUnitRegistry(units: readonly string[]): void {
 	unitRegistry = [...new Set(units.map((u) => u.trim()).filter(Boolean))];
 	unitRe = null;

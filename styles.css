@@ -1912,3 +1912,88 @@ body.ptb-drawing :is(.markdown-rendered, .cm-table-widget) table :is(td, th) {
 body.ptb-drawing-erase :is(.markdown-rendered, .cm-table-widget) table :is(td, th) {
 	cursor: cell;
 }
+
+/* ================= Power Tables Enhanced ================= */
+
+/* chart code block */
+.pte-chart {
+	position: relative;
+	margin: 0.5em 0;
+}
+.pte-chart-bar {
+	display: flex;
+	gap: 2px;
+	justify-content: flex-end;
+	opacity: 0;
+	transition: opacity 120ms ease;
+	position: absolute;
+	top: 0;
+	right: 0;
+	z-index: 2;
+}
+.pte-chart:hover .pte-chart-bar,
+.pte-chart:focus-within .pte-chart-bar {
+	opacity: 1;
+}
+.is-mobile .pte-chart-bar {
+	opacity: 1;
+	position: static;
+}
+.pte-chart-svg {
+	display: block;
+	height: auto;
+	margin: 0 auto;
+}
+.pte-chart-warn,
+.pte-chart-error {
+	font-size: var(--font-ui-smaller);
+	color: var(--text-muted);
+	margin-top: 4px;
+}
+.pte-chart-error {
+	color: var(--text-error);
+	padding: 8px 12px;
+	border: 1px dashed var(--background-modifier-border);
+	border-radius: var(--radius-s);
+}
+
+/* chart dialog: settings on the left, live preview on the right */
+.modal.pte-chart-modal {
+	width: min(1100px, 95vw);
+}
+.pte-chart-modal-grid {
+	display: grid;
+	grid-template-columns: minmax(300px, 1fr) minmax(320px, 1.4fr);
+	gap: 16px;
+	align-items: start;
+}
+.pte-chart-form {
+	max-height: 65vh;
+	overflow-y: auto;
+	padding-right: 6px;
+}
+.pte-chart-form .setting-item {
+	padding: 6px 0;
+}
+.pte-chart-preview {
+	position: sticky;
+	top: 0;
+}
+@media (max-width: 760px) {
+	.pte-chart-modal-grid {
+		grid-template-columns: 1fr;
+	}
+	.pte-chart-preview {
+		position: static;
+		order: -1;
+	}
+}
+
+.pte-error {
+	color: var(--text-error);
+	font-size: var(--font-ui-smaller);
+	min-height: 1.2em;
+}
+.pte-violations li {
+	margin: 2px 0;
+}

@@ -435,5 +435,55 @@ export function exportText(raw: string): string {
 		.trim();
 }
 
+/** A CSV/TSV parser with quoted fields, doubled quotes and embedded newlines. */
+export function parseDelimited(text: string, sep: string): string[][] {
+	const out: string[][] = [];
+	let row: string[] = [];
+	let field = "";
+	let quoted = false;
+	let i = 0;
+	const src = text.replace(/^\uFEFF/, "");
+	while (i < src.length) {
+		const ch = src[i];
+		if (quoted) {
+			if (ch === '"') {
+				if (src[i + 1] === '"') {
+					field += '"';
+					i += 2;
+					continue;
+				}
+				quoted = false;
+				i++;
+				continue;
+			}
+			field += ch;
+			i++;
+			continue;
+		}
+		if (ch === '"' && field === "") {
+			quoted = true;
+			i++;
+		} else if (ch === sep) {
+			row.push(field);
+			field = "";
+			i++;
+		} else if (ch === "\r" || ch === "\n") {
+			row.push(field);
+			out.push(row);
+			row = [];
+			field = "";
+			i += ch === "\r" && src[i + 1] === "\n" ? 2 : 1;
+		} else {
+			field += ch;
+			i++;
+		}
+	}
+	if (field !== "" || row.length) {
+		row.push(field);
+		out.push(row);
+	}
+	return out.filter((r) => r.some((c) => c.trim() !== ""));
+}
+
 /** Excel serial helpers exported for tests. */
 export const _test = { xmlEsc, xmlUnesc, textRuns };
