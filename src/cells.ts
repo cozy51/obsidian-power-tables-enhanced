@@ -6946,3 +6946,99 @@ function mergeEntries(
 	}
 	return out;
 }
+
+/* ---------------- Enhanced: cell style and format clearing ---------------- */
+
+/** The cells a scope covers around a target, body rows only for a column. */
+export function scopeTargets(lines: string[], target: CellTargetLoc, scope: Scope): CellTargetLoc[] {
+	const ln = locateLine(lines, target);
+	if (ln == null) return [];
+	const r = parseRow(lines[ln]);
+	if (!r || r.isDelim) return [];
+	if (scope === "cell") return [{ line: ln, col: target.col, expect: null }];
+	if (scope === "row") return Array.from({ length: r.cellCount }, (_, c) => ({ line: ln, col: c, expect: null }));
+	const { start, end, delimIdx } = tableBounds(lines, ln);
+	const out: CellTargetLoc[] = [];
+	for (let i = scope === "table" ? start : delimIdx + 1; i <= end; i++) {
+		const row = parseRow(lines[i]);
+		if (!row || row.isDelim) continue;
+		if (scope === "column") {
+			if (target.col < row.cellCount) out.push({ line: i, col: target.col, expect: null });
+		} else for (let c = 0; c < row.cellCount; c++) out.push({ line: i, col: c, expect: null });
+	}
+	return out;
+}
+
+function rewriteCell(
+	lines: string[],
+	t: CellTargetLoc,
+	fn: (p: ReturnType<typeof parseCellContent>) => string | null
+): EditPlan | null {
+	const ln = locateLine(lines, t);
+	if (ln == null) return null;
+	const r = parseRow(lines[ln]);
+	if (!r || r.isDelim || t.col >= r.cellCount) return null;
+	const p = parseCellContent(r.pieces[t.col + 1]);
+	const next = fn(p);
+	if (next == null) return { edits: [], cursorLine: ln, cursorCh: cursorForCol(lines[ln], t.col) };
+	r.pieces[t.col + 1] = next ? ` ${next} ` : "   ";
+	const text = r.prefix + r.pieces.join("|");
+	return { edits: text === lines[ln] ? [] : [{ line: ln, text }], cursorLine: ln, cursorCh: cursorForCol(lines[ln], t.col) };
+}
+
+/** Set or remove (null) extra style properties on the cells a scope covers. */
+export function planCellCss(lines: string[], target: CellTargetLoc, props: Record<string, string | null>, scope: Scope): EditPlan | null {
+	const targets = scopeTargets(lines, target, scope);
+	if (!targets.length) return null;
+	return planMulti(lines, targets, (ls, t) =>
+		rewriteCell(ls, t, (p) => {
+			let css = p.css;
+			for (const [k, v] of Object.entries(props)) css = withCssProp(css, k, v);
+			if ((css ?? null) === (p.css ?? null)) return null;
+			return buildCellContent(p.inner, p.bg, p.fg, p.calc, p.formula, p.borders, p.fmt, p.hl, { ...p, css });
+		})
+	);
+}
+
+/** Excel's Clear Formats: fill, text color, highlight, borders, number format,
+ *  extra styles and whole-value emphasis go; the value, any formula or live
+ *  calc, and the column's own markers (width, rules, filter, list) stay. */
+export function planClearFormats(lines: string[], target: CellTargetLoc, scope: Scope): EditPlan | null {
+	const targets = scopeTargets(lines, target, scope);
+	if (!targets.length) return null;
+	return planMulti(lines, targets, (ls, t) =>
+		rewriteCell(ls, t, (p) => {
+			const em = splitEmphasis(p.inner);
+			const inner = em.core;
+			if (!p.bg && !p.fg && !p.borders && !p.fmt && !p.css && !p.hl && inner === p.inner) return null;
+			return buildCellContent(inner, null, null, p.calc, p.formula, null, null, false, { ...p, css: null });
+		})
+	);
+}
+
+/** Selection statistics for the status bar: everything Excel's shows. */
+export function selectionStatsFull(
+	lines: string[],
+	targets: { line: number; col: number }[]
+): { cells: number; count: number; numeric: number; sum: number; avg: number | null; min: number | null; max: number | null } {
+	let count = 0;
+	const nums: number[] = [];
+	for (const t of targets) {
+		const r = parseRow(lines[t.line] ?? "");
+		if (!r || r.isDelim || t.col >= r.cellCount) continue;
+		const inner = parseCellContent(r.pieces[t.col + 1]).inner;
+		if (normalizeText(inner).trim() || /^\s*\[( |x|X)\]/.test(inner)) count++;
+		const n = parseNumeric(inner);
+		if (n) nums.push(n.value);
+	}
+	const sum = nums.reduce((a, b) => a + b, 0);
+	return {
+		cells: targets.length,
+		count,
+		numeric: nums.length,
+		sum,
+		avg: nums.length ? sum / nums.length : null,
+		min: nums.length ? Math.min(...nums) : null,
+		max: nums.length ? Math.max(...nums) : null,
+	};
+}
