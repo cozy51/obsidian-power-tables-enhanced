@@ -1,0 +1,14 @@
+# build tooling, recreated any time with `npm install`
+node_modules/
+
+# test bundle (main.js is committed as a deliverable and attached to releases)
+tests.cjs
+*.map
+
+# Obsidian writes plugin settings here when developing inside a vault
+data.json
+
+# editor/OS noise
+.vscode/
+.idea/
+.DS_Store
