@@ -686,7 +686,7 @@ var EN = {
   "e.reset_styles": "Reset these styles",
   "e.right": "Right",
   "e.scope": "Apply to",
-  "e.set_language": "Language",
+  "e.set_language": "Language / \u8A00\u8A9E",
   "e.set_language_desc": "Language of menus, dialogs and messages.",
   "e.set_language_help": "Stored on this device. Function names in formulas stay in English in both languages.",
   "e.set_units": "Units",
@@ -696,6 +696,30 @@ var EN = {
   "e.set_validation_warn_desc": "Show a notice when an edited cell breaks its column's input rule.",
   "e.set_validation_warn_help": "The value is kept either way; the warning never blocks typing.",
   "e.strike": "Strikethrough",
+  "e.about_desc": "Spreadsheet-grade editing for plain Markdown tables: formulas, cross-table references, units, validation, conditional formats, charts, CSV/XLSX, and Japanese/English UI. Based on Power Tables.",
+  "e.about_support": ". One page covers every Power Plugin, so mention {0} in the note, and say what would make it better while you are there. A good deal of what is in these plugins started as someone's note.",
+  "e.add_column": "+ Column",
+  "e.add_row": "+ Row",
+  "e.auto_fit": "Auto-fit",
+  "e.autofilter": "AutoFilter",
+  "e.autosum": "AutoSum",
+  "e.csv_placeholder": "Date,Amount\n1/1/2026,500\n1/2/2026,1800",
+  "e.demo_table": `| <span class="ptb" data-w="140">Item</span> | Amount | Status |
+| --- | ---: | --- |
+| <span class="ptb" style="background:#EFEAFC">Design</span> | $1,200.00 | [x] Done |
+| <span class="ptb" style="color:#0B6BCB">**Build**</span> | $3,400.00 | [ ] In progress |
+| <span class="ptb ptb-hl" style="background:#BEE9CF">Launch</span> | $150.00 | [ ] Waiting |
+| **Total** | <span class="ptb" data-calc="sum:col">$4,750.00</span> | <span class="ptb" data-f="=COUNTIF(C1:C3,'[x] Done')">1</span> |
+| Fee (10%) | =ROUND(B4*0.1,2) | |
+
+Try it: click any cell and use the sidebar, drag-select the amounts to see the stats chip, tick the checkboxes in Reading view, or right-click a cell for row and column operations.
+`,
+  "e.fill_down_short": "Fill \u2193",
+  "e.flt_phrase": "{0} {1}",
+  "e.lbl_blank": "(blank)",
+  "e.lbl_empty": "(empty)",
+  "e.pen_hint": "{0}: drag over cells. Esc or the same button to stop.",
+  "e.tab_general": "General",
   "e.tab_enhanced": "Enhanced",
   "e.table_id": "Name",
   "e.table_id_help": "A name lets formulas and charts refer to this table: =sales!B2, =SUM([Note]sales!B2:B9). Letters, digits, _ and Japanese; not a cell address such as A1.",
@@ -1393,9 +1417,9 @@ var JA = {
   "m.fn_count": "\u500B\u6570",
   "m.flt_showing": "\u8868\u793A\uFF1A",
   "m.flt_hiding": "\u975E\u8868\u793A\uFF1A",
-  "m.flt_equals": "\u7B49\u3057\u3044\uFF1A",
-  "m.flt_contains": "\u542B\u3080\uFF1A",
-  "m.flt_between": "\u7BC4\u56F2\uFF1A",
+  "m.flt_equals": "\u3068\u7B49\u3057\u3044",
+  "m.flt_contains": "\u3092\u542B\u3080",
+  "m.flt_between": "\u306E\u7BC4\u56F2",
   "m.between_10_20": "\u7BC4\u56F2\uFF0810 ~ 20\uFF09",
   "m.rule_matches": "\u30D1\u30BF\u30FC\u30F3\u4E00\u81F4",
   "m.rule_icon_set": "\u30A2\u30A4\u30B3\u30F3\u30BB\u30C3\u30C8",
@@ -1544,7 +1568,7 @@ var JA = {
   "e.reset_styles": "\u3053\u308C\u3089\u306E\u30B9\u30BF\u30A4\u30EB\u3092\u30EA\u30BB\u30C3\u30C8",
   "e.right": "\u53F3",
   "e.scope": "\u9069\u7528\u7BC4\u56F2",
-  "e.set_language": "\u8A00\u8A9E",
+  "e.set_language": "\u8A00\u8A9E / Language",
   "e.set_language_desc": "\u30E1\u30CB\u30E5\u30FC\u30FB\u30C0\u30A4\u30A2\u30ED\u30B0\u30FB\u30E1\u30C3\u30BB\u30FC\u30B8\u306E\u8A00\u8A9E",
   "e.set_language_help": "\u3053\u306E\u7AEF\u672B\u306B\u4FDD\u5B58\u3055\u308C\u307E\u3059\u3002\u6570\u5F0F\u306E\u95A2\u6570\u540D\u306F\u3069\u3061\u3089\u306E\u8A00\u8A9E\u3067\u3082\u82F1\u8A9E\u306E\u307E\u307E\u3067\u3059\u3002",
   "e.set_units": "\u5358\u4F4D",
@@ -1554,6 +1578,30 @@ var JA = {
   "e.set_validation_warn_desc": "\u7DE8\u96C6\u3057\u305F\u30BB\u30EB\u304C\u5217\u306E\u5165\u529B\u898F\u5247\u306B\u9055\u53CD\u3057\u305F\u3068\u304D\u306B\u901A\u77E5\u3092\u8868\u793A\u3057\u307E\u3059\u3002",
   "e.set_validation_warn_help": "\u3069\u3061\u3089\u306E\u5834\u5408\u3082\u5024\u306F\u4FDD\u6301\u3055\u308C\u3001\u5165\u529B\u3092\u59A8\u3052\u308B\u3053\u3068\u306F\u3042\u308A\u307E\u305B\u3093\u3002",
   "e.strike": "\u53D6\u308A\u6D88\u3057\u7DDA",
+  "e.about_desc": "Markdown \u306E\u8868\u3092\u8868\u8A08\u7B97\u30BD\u30D5\u30C8\u306E\u3088\u3046\u306B\u7DE8\u96C6\u3067\u304D\u307E\u3059\u3002\u6570\u5F0F\u3001\u8868\u3092\u307E\u305F\u3050\u53C2\u7167\u3001\u5358\u4F4D\u3001\u5165\u529B\u898F\u5247\u3001\u6761\u4EF6\u4ED8\u304D\u66F8\u5F0F\u3001\u30B0\u30E9\u30D5\u3001CSV / XLSX \u5165\u51FA\u529B\u306B\u5BFE\u5FDC\u3057\u3066\u3044\u307E\u3059\u3002Power Tables \u3092\u57FA\u306B\u3057\u3066\u3044\u307E\u3059\u3002",
+  "e.about_support": "\uFF08\u958B\u767A\u3092\u652F\u63F4\uFF09\u3002\u652F\u63F4\u30DA\u30FC\u30B8\u306F Power Plugins \u5168\u4F53\u3067\u5171\u901A\u3067\u3059\u3002\u30E1\u30C3\u30BB\u30FC\u30B8\u6B04\u306B {0} \u306E\u540D\u524D\u3068\u3001\u6539\u5584\u3057\u3066\u307B\u3057\u3044\u70B9\u3092\u304A\u66F8\u304D\u304F\u3060\u3055\u3044\u3002\u3053\u308C\u3089\u306E\u30D7\u30E9\u30B0\u30A4\u30F3\u306E\u6A5F\u80FD\u306E\u591A\u304F\u306F\u3001\u5229\u7528\u8005\u306E\u30E1\u30C3\u30BB\u30FC\u30B8\u304B\u3089\u751F\u307E\u308C\u307E\u3057\u305F\u3002",
+  "e.add_column": "\uFF0B \u5217",
+  "e.add_row": "\uFF0B \u884C",
+  "e.auto_fit": "\u5217\u5E45\u8ABF\u6574",
+  "e.autofilter": "\u30AA\u30FC\u30C8\u30D5\u30A3\u30EB\u30BF\u30FC",
+  "e.autosum": "\u30AA\u30FC\u30C8 SUM",
+  "e.csv_placeholder": "\u65E5\u4ED8,\u91D1\u984D\n2026/1/1,500\n2026/1/2,1800",
+  "e.demo_table": `| <span class="ptb" data-w="140">\u9805\u76EE</span> | \u91D1\u984D | \u72B6\u614B |
+| --- | ---: | --- |
+| <span class="ptb" style="background:#EFEAFC">\u8A2D\u8A08</span> | $1,200.00 | [x] \u5B8C\u4E86 |
+| <span class="ptb" style="color:#0B6BCB">**\u88FD\u4F5C**</span> | $3,400.00 | [ ] \u9032\u884C\u4E2D |
+| <span class="ptb ptb-hl" style="background:#BEE9CF">\u516C\u958B</span> | $150.00 | [ ] \u5F85\u6A5F\u4E2D |
+| **\u5408\u8A08** | <span class="ptb" data-calc="sum:col">$4,750.00</span> | <span class="ptb" data-f="=COUNTIF(C1:C3,'[x] \u5B8C\u4E86')">1</span> |
+| \u624B\u6570\u6599\uFF0810%\uFF09 | =ROUND(B4*0.1,2) | |
+
+\u304A\u8A66\u3057\u304F\u3060\u3055\u3044\uFF1A\u30BB\u30EB\u3092\u30AF\u30EA\u30C3\u30AF\u3057\u3066\u30B5\u30A4\u30C9\u30D0\u30FC\u3067\u7DE8\u96C6\u3001\u91D1\u984D\u3092\u30C9\u30E9\u30C3\u30B0\u3067\u9078\u629E\u3057\u3066\u96C6\u8A08\u3092\u8868\u793A\u3001\u95B2\u89A7\u30E2\u30FC\u30C9\u3067\u30C1\u30A7\u30C3\u30AF\u30DC\u30C3\u30AF\u30B9\u3092\u5207\u308A\u66FF\u3048\u3001\u30BB\u30EB\u3092\u53F3\u30AF\u30EA\u30C3\u30AF\u3057\u3066\u884C\u30FB\u5217\u3092\u64CD\u4F5C\u3067\u304D\u307E\u3059\u3002
+`,
+  "e.fill_down_short": "\u30D5\u30A3\u30EB \u2193",
+  "e.flt_phrase": "{1} {0}",
+  "e.lbl_blank": "\uFF08\u7A7A\u767D\uFF09",
+  "e.lbl_empty": "\uFF08\u7A7A\uFF09",
+  "e.pen_hint": "{0}\uFF1A\u30BB\u30EB\u306E\u4E0A\u3092\u30C9\u30E9\u30C3\u30B0\u3057\u3066\u304F\u3060\u3055\u3044\u3002Esc \u307E\u305F\u306F\u540C\u3058\u30DC\u30BF\u30F3\u3067\u7D42\u4E86\u3057\u307E\u3059\u3002",
+  "e.tab_general": "\u5168\u822C",
   "e.tab_enhanced": "\u62E1\u5F35\u6A5F\u80FD",
   "e.table_id": "\u540D\u524D",
   "e.table_id_help": "\u540D\u524D\u3092\u4ED8\u3051\u308B\u3068\u3001\u6570\u5F0F\u3084\u30B0\u30E9\u30D5\u304B\u3089\u3053\u306E\u8868\u3092\u53C2\u7167\u3067\u304D\u307E\u3059\uFF08\u4F8B: =sales!B2\u3001=SUM([\u30CE\u30FC\u30C8\u540D]sales!B2:B9)\uFF09\u3002\u82F1\u5B57\u30FB\u6570\u5B57\u30FB_\u30FB\u65E5\u672C\u8A9E\u304C\u4F7F\u3048\u307E\u3059\u3002A1 \u306E\u3088\u3046\u306A\u30BB\u30EB\u756A\u5730\u306F\u4F7F\u3048\u307E\u305B\u3093\u3002",
@@ -1751,14 +1799,33 @@ function storage() {
   }
 }
 function obsidianLang() {
-  const s = storage();
-  return (s?.getItem("language") || "en").toLowerCase();
+  try {
+    const api = require("obsidian");
+    const lang = api.getLanguage?.();
+    if (lang) return lang.toLowerCase();
+  } catch {
+  }
+  try {
+    const lang = storage()?.getItem("language");
+    if (lang) return lang.toLowerCase();
+  } catch {
+  }
+  const moment = globalThis.moment;
+  return (moment?.locale?.() || "en").toLowerCase();
 }
 function resolveLang(setting) {
   if (setting === "en" || setting === "ja") return setting;
   return obsidianLang().startsWith("ja") ? "ja" : "en";
 }
-var current = resolveLang(storage()?.getItem(LANG_STORAGE_KEY) ?? "auto");
+function loadLangSetting() {
+  let v;
+  try {
+    v = storage()?.getItem(LANG_STORAGE_KEY);
+  } catch {
+  }
+  return v === "auto" || v === "ja" || v === "en" ? v : "auto";
+}
+var current = resolveLang(loadLangSetting());
 function storeLangSetting(setting) {
   storage()?.setItem(LANG_STORAGE_KEY, setting);
 }
@@ -10633,7 +10700,7 @@ function filterLabel(f) {
     const head = vals.slice(0, 3).join(", ");
     return `${names[f.op]} ${head}${vals.length > 3 ? t("m.and_0_more", vals.length - 3) : ""}`;
   }
-  return `${names[f.op]} ${f.value}`;
+  return t("e.flt_phrase", names[f.op], f.value);
 }
 var DEFAULT_SETTINGS = {
   // Design-handoff palette: a row of soft fills, a row of medium fills,
@@ -11049,18 +11116,7 @@ var PowerTablesPlugin = class extends import_obsidian2.Plugin {
           return;
         }
         const cur = view.editor.getCursor("head");
-        const demo = [
-          '| <span class="ptb" data-w="140">Item</span> | Amount | Status |',
-          "| --- | ---: | --- |",
-          '| <span class="ptb" style="background:#EFEAFC">Design</span> | $1,200.00 | [x] Done |',
-          '| <span class="ptb" style="color:#0B6BCB">**Build**</span> | $3,400.00 | [ ] In progress |',
-          '| <span class="ptb ptb-hl" style="background:#BEE9CF">Launch</span> | $150.00 | [ ] Waiting |',
-          `| **Total** | <span class="ptb" data-calc="sum:col">$4,750.00</span> | <span class="ptb" data-f="=COUNTIF(C1:C3,'[x] Done')">1</span> |`,
-          "| Fee (10%) | =ROUND(B4*0.1,2) | |",
-          "",
-          "Try it: click any cell and use the sidebar, drag-select the amounts to see the stats chip, tick the checkboxes in Reading view, or right-click a cell for row and column operations.",
-          ""
-        ].join("\n");
+        const demo = t("e.demo_table");
         view.editor.replaceRange(demo + "\n", { line: cur.line, ch: 0 });
         new Notice2(t("m.demo_table_inserted_the_fee_row"));
       }
@@ -11782,7 +11838,7 @@ var PowerTablesPlugin = class extends import_obsidian2.Plugin {
       dest = { line: row === 0 ? start : start + row + 1, col };
       const text = dragFillPreview(lines, seed, dest);
       if (text == null) return;
-      tip.setText(text || "(empty)");
+      tip.setText(text || t("e.lbl_empty"));
       tip.toggleClass("is-shown", true);
       tip.style.left = e.clientX + 14 + "px";
       tip.style.top = e.clientY + 18 + "px";
@@ -12464,7 +12520,7 @@ var PowerTablesPlugin = class extends import_obsidian2.Plugin {
       const row = list2.createEl("label", { cls: "ptb-fitem" });
       const box3 = row.createEl("input", { attr: { type: "checkbox" } });
       box3.checked = ticked.has(value);
-      row.createSpan({ cls: "ptb-fitem-t", text: value || "(blank)" });
+      row.createSpan({ cls: "ptb-fitem-t", text: value || t("e.lbl_blank") });
       row.createSpan({ cls: "ptb-fitem-n", text: String(count) });
       box3.addEventListener("change", () => {
         if (box3.checked) ticked.add(value);
@@ -12969,7 +13025,7 @@ var PowerTablesPlugin = class extends import_obsidian2.Plugin {
     const value = fltValue(normalizeText(inner).trim());
     if (!(tableFlagsAt(lines, t2).filters ?? this.settings.filterRow)) await this.toggleTableFlag("filters");
     const plan = await this.runPlan(t2, (ls) => planSetColumnFilter(ls, t2, { op: "in", value }));
-    if (plan) new Notice2(t("m.filtering_0_by_1", colLetter(col), value === FLT_BLANK ? "(blank)" : value));
+    if (plan) new Notice2(t("m.filtering_0_by_1", colLetter(col), value === FLT_BLANK ? t("e.lbl_blank") : value));
   }
   setOutline(el2) {
     this.outlined?.removeClass("ptb-target");
@@ -13650,7 +13706,7 @@ var PowerTablesPlugin = class extends import_obsidian2.Plugin {
     document.body.toggleClass("ptb-drawing", !!this.pen);
     document.body.toggleClass("ptb-drawing-erase", this.pen?.tool === "erase");
     new Notice2(
-      this.pen ? `${this.pen.tool === "erase" ? t("m.erase") : this.pen.tool === "grid" ? t("m.draw_grid") : t("m.draw_border")}: drag over cells. Esc or the same button to stop.` : t("m.border_pen_off")
+      this.pen ? t("e.pen_hint", this.pen.tool === "erase" ? t("m.erase") : this.pen.tool === "grid" ? t("m.draw_grid") : t("m.draw_border")) : t("m.border_pen_off")
     );
   }
   /** Collect a stroke while the pen is armed and commit it in one edit. */
@@ -14411,7 +14467,7 @@ var PowerTablesPlugin = class extends import_obsidian2.Plugin {
       ["compact", t("m.compact_rows")],
       ["headerfill", t("m.header_fill")],
       ["sticky", t("m.sticky_header")],
-      ["filters", "AutoFilter"]
+      ["filters", t("e.autofilter")]
     ];
     for (const [f, label] of defs) {
       const set = flags[f] !== void 0;
@@ -14423,7 +14479,7 @@ var PowerTablesPlugin = class extends import_obsidian2.Plugin {
   showAutoSumMenu(evt, at) {
     const anchor = this.menuAnchor(evt);
     const menu = new import_obsidian2.Menu();
-    menu.addItem((i) => i.setTitle("AutoSum").setIsLabel(true));
+    menu.addItem((i) => i.setTitle(t("e.autosum")).setIsLabel(true));
     const items = [
       ["sum", t("m.sum"), "sigma"],
       ["avg", t("m.average"), "divide"],
@@ -15329,7 +15385,7 @@ var PanelUI = class {
     this.dropBtn(
       nrow,
       "sigma",
-      "AutoSum",
+      t("e.autosum"),
       t("m.sum_the_selection_or_the_column"),
       (e) => this.plugin.showAutoSumMenu(e)
     );
@@ -15379,7 +15435,7 @@ var PanelUI = class {
     );
     this.dataBtn(
       dgrid,
-      "Fill \u2193",
+      t("e.fill_down_short"),
       t("m.copy_the_top_of_the_selection"),
       () => void this.plugin.fill("down")
     );
@@ -15419,8 +15475,8 @@ var PanelUI = class {
       t("m.paste_the_clipboard_into_the_targeted"),
       () => void this.plugin.pasteIntoCell()
     );
-    this.dataBtn(dgrid, "+ Row", t("m.insert_row_below"), () => void this.plugin.insertRow("below"));
-    this.dataBtn(dgrid, "+ Column", t("m.insert_column_right"), () => void this.plugin.insertColumn("right"));
+    this.dataBtn(dgrid, t("e.add_row"), t("m.insert_row_below"), () => void this.plugin.insertRow("below"));
+    this.dataBtn(dgrid, t("e.add_column"), t("m.insert_column_right"), () => void this.plugin.insertColumn("right"));
     this.dataBtn(dgrid, t("m.import"), t("m.paste_csv_or_excel_data_into"), () => this.plugin.openImportModal());
     this.dataBtn(
       dgrid,
@@ -15458,7 +15514,7 @@ var PanelUI = class {
     );
     this.dataBtn(
       dgrid,
-      "Auto-fit",
+      t("e.auto_fit"),
       t("m.size_every_column_to_its_widest"),
       () => void this.plugin.autoFitColumnWidths()
     );
@@ -16018,7 +16074,7 @@ var CsvImportModal = class extends import_obsidian2.Modal {
     });
     const ta = contentEl.createEl("textarea", {
       cls: "ptb-csv-input",
-      attr: { rows: "10", placeholder: "Date,Amount\n1/1/2026,500\n1/2/2026,1800" }
+      attr: { rows: "10", placeholder: t("e.csv_placeholder") }
     });
     ta.addEventListener("input", () => this.text = ta.value);
     const btns = contentEl.createDiv({ cls: "ptb-modal-btns" });
@@ -16149,7 +16205,7 @@ var RulesModal = class extends import_obsidian2.Modal {
           if (col) chip.style.backgroundColor = col;
           else chip.addClass("ptb-chip-none");
         }
-        const cond = r.op === "scale" || r.op === "bar" || r.op === "empty" || r.op === "notempty" ? RULE_OP_LABEL[r.op] : `${RULE_OP_LABEL[r.op]} ${r.value}`;
+        const cond = r.op === "scale" || r.op === "bar" || r.op === "empty" || r.op === "notempty" ? RULE_OP_LABEL[r.op] : ["gt", "lt", "ge", "le", "eq", "ne", "contains", "between", "outside"].includes(r.op) ? t("e.flt_phrase", RULE_OP_LABEL[r.op], r.value) : `${RULE_OP_LABEL[r.op]} ${r.value}`;
         row.createSpan({ cls: "ptb-rulecond", text: cond });
         const edit = row.createEl("button", {
           cls: "ptb-iconbtn ptb-rulebtn",
@@ -16822,17 +16878,18 @@ var PowerTablesSettingTab = class extends import_obsidian2.PluginSettingTab {
     ];
   }
   /** What this plugin is and which build is running, above the section list.
-   *  Read off the manifest so it cannot drift from the released version. */
+   *  Name and version are read off the manifest so they cannot drift from the
+   *  released build; the description is localized, which the manifest is not. */
   renderAbout(el2) {
     el2.addClass("ptb-about");
     const head = el2.createDiv({ cls: "ptb-about-head" });
     head.createSpan({ cls: "ptb-about-name", text: this.plugin.manifest.name });
     head.createSpan({ cls: "ptb-about-version", text: "v" + this.plugin.manifest.version });
-    el2.createDiv({ cls: "ptb-about-desc", text: this.plugin.manifest.description });
+    el2.createDiv({ cls: "ptb-about-desc", text: t("e.about_desc") });
     const support = el2.createDiv({ cls: "ptb-about-support" });
     support.createEl("a", { text: t("m.buy_me_a_coffee"), href: "https://buymeacoffee.com/powerplugins" });
     support.createSpan({
-      text: `. One page covers every Power Plugin, so mention ${this.plugin.manifest.name} in the note, and say what would make it better while you are there. A good deal of what is in these plugins started as someone's note.`
+      text: t("e.about_support", this.plugin.manifest.name)
     });
   }
   /** The pre-1.13 renderer: every section on one page, with a tab bar and a
@@ -16915,6 +16972,19 @@ var PowerTablesSettingTab = class extends import_obsidian2.PluginSettingTab {
    *  both renderers draw from, so they cannot drift apart. */
   buildPages() {
     const general = [
+      {
+        name: t("e.set_language"),
+        desc: t("e.set_language_desc"),
+        help: t("e.set_language_help"),
+        build: (s) => {
+          s.addDropdown(
+            (d) => d.addOption("auto", t("e.lang_auto")).addOption("ja", "\u65E5\u672C\u8A9E").addOption("en", "English").setValue(loadLangSetting()).onChange((v) => {
+              storeLangSetting(v);
+              new Notice2(t("e.lang_reload"), 1e4);
+            })
+          );
+        }
+      },
       {
         name: t("m.show_notifications"),
         desc: t("m.show_popup_notices_from_power_tables"),
@@ -17091,7 +17161,7 @@ var PowerTablesSettingTab = class extends import_obsidian2.PluginSettingTab {
       }
     });
     appearance.push({
-      name: "AutoFilter",
+      name: t("e.autofilter"),
       desc: t("m.a_filter_button_on_every_column"),
       help: t("m.puts_excel_s_filter_button_on"),
       build: (s) => {
@@ -17146,24 +17216,6 @@ var PowerTablesSettingTab = class extends import_obsidian2.PluginSettingTab {
     });
     const enhanced = [
       {
-        name: t("e.set_language"),
-        desc: t("e.set_language_desc"),
-        help: t("e.set_language_help"),
-        build: (s) => {
-          let stored = "auto";
-          try {
-            stored = window.localStorage.getItem(LANG_STORAGE_KEY) ?? "auto";
-          } catch {
-          }
-          s.addDropdown(
-            (d) => d.addOption("auto", t("e.lang_auto")).addOption("ja", "\u65E5\u672C\u8A9E").addOption("en", "English").setValue(stored).onChange((v) => {
-              storeLangSetting(v);
-              new Notice2(t("e.lang_reload"), 1e4);
-            })
-          );
-        }
-      },
-      {
         name: t("e.set_units"),
         desc: t("e.set_units_desc"),
         help: t("e.set_units_help"),
@@ -17192,7 +17244,7 @@ var PowerTablesSettingTab = class extends import_obsidian2.PluginSettingTab {
       }
     ];
     return [
-      { id: "general", label: t("m.general"), rows: general },
+      { id: "general", label: t("e.tab_general"), rows: general },
       { id: "enhanced", label: t("e.tab_enhanced"), rows: enhanced },
       { id: "panel", label: t("m.panel"), rows: panel },
       { id: "appearance", label: t("m.appearance"), rows: appearance },

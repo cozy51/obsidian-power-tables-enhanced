@@ -33,8 +33,24 @@ function storage(): Storage | null {
 
 /** Obsidian's own interface language ("ja", "en", "zh", ...). */
 function obsidianLang(): string {
-	const s = storage();
-	return (s?.getItem("language") || "en").toLowerCase();
+	// getLanguage() is the supported way to ask (Obsidian 1.8 and up). It is
+	// required here, not imported, so the tests can load this file without
+	// Obsidian and older builds, which lack it, fall through.
+	try {
+		const api = require("obsidian") as { getLanguage?: () => string };
+		const lang = api.getLanguage?.();
+		if (lang) return lang.toLowerCase();
+	} catch {
+		/* not running inside Obsidian */
+	}
+	try {
+		const lang = storage()?.getItem("language");
+		if (lang) return lang.toLowerCase();
+	} catch {
+		/* storage unavailable */
+	}
+	const moment = (globalThis as { moment?: { locale?: () => string } }).moment;
+	return (moment?.locale?.() || "en").toLowerCase();
 }
 
 export function resolveLang(setting: LangSetting | null | undefined): Lang {
@@ -42,7 +58,18 @@ export function resolveLang(setting: LangSetting | null | undefined): Lang {
 	return obsidianLang().startsWith("ja") ? "ja" : "en";
 }
 
-let current: Lang = resolveLang((storage()?.getItem(LANG_STORAGE_KEY) as LangSetting | null) ?? "auto");
+/** The stored language setting; "auto" (follow Obsidian) until one is chosen. */
+export function loadLangSetting(): LangSetting {
+	let v: string | null | undefined;
+	try {
+		v = storage()?.getItem(LANG_STORAGE_KEY);
+	} catch {
+		/* storage unavailable */
+	}
+	return v === "auto" || v === "ja" || v === "en" ? v : "auto";
+}
+
+let current: Lang = resolveLang(loadLangSetting());
 
 export function currentLang(): Lang {
 	return current;

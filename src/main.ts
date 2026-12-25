@@ -30,7 +30,7 @@ class Notice extends ObsidianNotice {
 	}
 }
 
-import { t as tr, storeLangSetting, LANG_STORAGE_KEY } from "./i18n";
+import { t as tr, loadLangSetting, storeLangSetting, type LangSetting } from "./i18n";
 import { FN_SIGNATURES, fnDescription, activeCall, signatureParts, formulaRefBoxes } from "./enhanced/fnhelp";
 import { EnhancedFeatures, DEFAULT_ENHANCED, buildApi, type PowerTablesEnhancedApi } from "./enhanced/features";
 import { Facet, RangeSetBuilder, StateEffect } from "@codemirror/state";
@@ -416,7 +416,7 @@ function filterLabel(f: ColFilter): string {
 		const head = vals.slice(0, 3).join(", ");
 		return `${names[f.op]} ${head}${vals.length > 3 ? tr("m.and_0_more", vals.length - 3) : ""}`;
 	}
-	return `${names[f.op]} ${f.value}`;
+	return tr("e.flt_phrase", names[f.op], f.value);
 }
 
 interface PowerTablesSettings {
@@ -912,18 +912,7 @@ export default class PowerTablesPlugin extends Plugin {
 					return;
 				}
 				const cur = view.editor.getCursor("head");
-				const demo = [
-					'| <span class="ptb" data-w="140">Item</span> | Amount | Status |',
-					"| --- | ---: | --- |",
-					'| <span class="ptb" style="background:#EFEAFC">Design</span> | $1,200.00 | [x] Done |',
-					'| <span class="ptb" style="color:#0B6BCB">**Build**</span> | $3,400.00 | [ ] In progress |',
-					'| <span class="ptb ptb-hl" style="background:#BEE9CF">Launch</span> | $150.00 | [ ] Waiting |',
-					"| **Total** | <span class=\"ptb\" data-calc=\"sum:col\">$4,750.00</span> | <span class=\"ptb\" data-f=\"=COUNTIF(C1:C3,'[x] Done')\">1</span> |",
-					"| Fee (10%) | =ROUND(B4*0.1,2) | |",
-					"",
-					"Try it: click any cell and use the sidebar, drag-select the amounts to see the stats chip, tick the checkboxes in Reading view, or right-click a cell for row and column operations.",
-					"",
-				].join("\n");
+				const demo = tr("e.demo_table");
 				view.editor.replaceRange(demo + "\n", { line: cur.line, ch: 0 });
 				new Notice(tr("m.demo_table_inserted_the_fee_row"));
 			},
@@ -1802,7 +1791,7 @@ export default class PowerTablesPlugin extends Plugin {
 			dest = { line: row === 0 ? start : start + row + 1, col };
 			const text = dragFillPreview(lines, seed, dest);
 			if (text == null) return;
-			tip.setText(text || "(empty)");
+			tip.setText(text || tr("e.lbl_empty"));
 			tip.toggleClass("is-shown", true);
 			tip.style.left = e.clientX + 14 + "px";
 			tip.style.top = e.clientY + 18 + "px";
@@ -2622,7 +2611,7 @@ export default class PowerTablesPlugin extends Plugin {
 			const row = list.createEl("label", { cls: "ptb-fitem" });
 			const box = row.createEl("input", { attr: { type: "checkbox" } });
 			box.checked = ticked.has(value);
-			row.createSpan({ cls: "ptb-fitem-t", text: value || "(blank)" });
+			row.createSpan({ cls: "ptb-fitem-t", text: value || tr("e.lbl_blank") });
 			row.createSpan({ cls: "ptb-fitem-n", text: String(count) });
 			box.addEventListener("change", () => {
 				if (box.checked) ticked.add(value);
@@ -3200,7 +3189,7 @@ export default class PowerTablesPlugin extends Plugin {
 		// lines the filter's own edit is planned against
 		if (!(tableFlagsAt(lines, t).filters ?? this.settings.filterRow)) await this.toggleTableFlag("filters");
 		const plan = await this.runPlan(t, (ls) => planSetColumnFilter(ls, t, { op: "in", value }));
-		if (plan) new Notice(tr("m.filtering_0_by_1", colLetter(col), value === FLT_BLANK ? "(blank)" : value));
+		if (plan) new Notice(tr("m.filtering_0_by_1", colLetter(col), value === FLT_BLANK ? tr("e.lbl_blank") : value));
 	}
 
 	private setOutline(el: HTMLElement | null) {
@@ -4035,7 +4024,7 @@ export default class PowerTablesPlugin extends Plugin {
 		document.body.toggleClass("ptb-drawing-erase", this.pen?.tool === "erase");
 		new Notice(
 			this.pen
-				? `${this.pen.tool === "erase" ? tr("m.erase") : this.pen.tool === "grid" ? tr("m.draw_grid") : tr("m.draw_border")}: drag over cells. Esc or the same button to stop.`
+				? tr("e.pen_hint", this.pen.tool === "erase" ? tr("m.erase") : this.pen.tool === "grid" ? tr("m.draw_grid") : tr("m.draw_border"))
 				: tr("m.border_pen_off")
 		);
 	}
@@ -4910,7 +4899,7 @@ export default class PowerTablesPlugin extends Plugin {
 			["compact", tr("m.compact_rows")],
 			["headerfill", tr("m.header_fill")],
 			["sticky", tr("m.sticky_header")],
-			["filters", "AutoFilter"],
+			["filters", tr("e.autofilter")],
 		];
 		for (const [f, label] of defs) {
 			const set = flags[f] !== undefined;
@@ -4926,7 +4915,7 @@ export default class PowerTablesPlugin extends Plugin {
 	showAutoSumMenu(evt: MouseEvent, at?: { x: number; y: number }) {
 		const anchor = this.menuAnchor(evt);
 		const menu = new Menu();
-		menu.addItem((i) => i.setTitle("AutoSum").setIsLabel(true));
+		menu.addItem((i) => i.setTitle(tr("e.autosum")).setIsLabel(true));
 		const items: [CalcFn, string, string][] = [
 			["sum", tr("m.sum"), "sigma"],
 			["avg", tr("m.average"), "divide"],
@@ -5996,7 +5985,7 @@ class PanelUI {
 		// when the pane is narrow.
 		if (this.layout !== "bar") root.createDiv({ cls: "ptb-label", text: tr("m.numbers") });
 		const nrow = root.createDiv({ cls: "ptb-iconrow" });
-		this.dropBtn(nrow, "sigma", "AutoSum", tr("m.sum_the_selection_or_the_column"), (e) =>
+		this.dropBtn(nrow, "sigma", tr("e.autosum"), tr("m.sum_the_selection_or_the_column"), (e) =>
 			this.plugin.showAutoSumMenu(e)
 		);
 		this.dropBtn(nrow, "hash", tr("m.format"), tr("m.number_currency_accounting_date_time_and"), (e) =>
@@ -6030,7 +6019,7 @@ class PanelUI {
 		this.dataBtn(dgrid, tr("m.sort_z_a"), tr("m.sort_rows_by_the_targeted_column_2"), () =>
 			void this.plugin.sortTable("desc")
 		);
-		this.dataBtn(dgrid, "Fill ↓", tr("m.copy_the_top_of_the_selection"), () =>
+		this.dataBtn(dgrid, tr("e.fill_down_short"), tr("m.copy_the_top_of_the_selection"), () =>
 			void this.plugin.fill("down")
 		);
 		this.dataBtn(dgrid, tr("m.fill_2"), tr("m.copy_the_left_of_the_selection"), () =>
@@ -6051,8 +6040,8 @@ class PanelUI {
 		this.dataBtn(dgrid, tr("m.paste_1_cell"), tr("m.paste_the_clipboard_into_the_targeted"), () =>
 			void this.plugin.pasteIntoCell()
 		);
-		this.dataBtn(dgrid, "+ Row", tr("m.insert_row_below"), () => void this.plugin.insertRow("below"));
-		this.dataBtn(dgrid, "+ Column", tr("m.insert_column_right"), () => void this.plugin.insertColumn("right"));
+		this.dataBtn(dgrid, tr("e.add_row"), tr("m.insert_row_below"), () => void this.plugin.insertRow("below"));
+		this.dataBtn(dgrid, tr("e.add_column"), tr("m.insert_column_right"), () => void this.plugin.insertColumn("right"));
 		this.dataBtn(dgrid, tr("m.import"), tr("m.paste_csv_or_excel_data_into"), () => this.plugin.openImportModal());
 		this.dataBtn(dgrid, tr("m.append_rows"), tr("m.add_the_clipboard_s_rows_to"), () =>
 			void this.plugin.pasteFromClipboard()
@@ -6073,7 +6062,7 @@ class PanelUI {
 		this.dataBtn(dgrid, tr("m.prettify"), tr("m.re_pad_the_raw_markdown_so"), () =>
 			void this.plugin.prettifyTable()
 		);
-		this.dataBtn(dgrid, "Auto-fit", tr("m.size_every_column_to_its_widest"), () =>
+		this.dataBtn(dgrid, tr("e.auto_fit"), tr("m.size_every_column_to_its_widest"), () =>
 			void this.plugin.autoFitColumnWidths()
 		);
 		this.dataBtn(dgrid, tr("m.clear_colors"), tr("m.remove_all_colors_from_the_table"), () =>
@@ -6742,7 +6731,7 @@ class CsvImportModal extends Modal {
 		});
 		const ta = contentEl.createEl("textarea", {
 			cls: "ptb-csv-input",
-			attr: { rows: "10", placeholder: "Date,Amount\n1/1/2026,500\n1/2/2026,1800" },
+			attr: { rows: "10", placeholder: tr("e.csv_placeholder") },
 		});
 		ta.addEventListener("input", () => (this.text = ta.value));
 		const btns = contentEl.createDiv({ cls: "ptb-modal-btns" });
@@ -6887,7 +6876,9 @@ class RulesModal extends Modal {
 				const cond =
 					r.op === "scale" || r.op === "bar" || r.op === "empty" || r.op === "notempty"
 						? RULE_OP_LABEL[r.op]
-						: `${RULE_OP_LABEL[r.op]} ${r.value}`;
+						: ["gt", "lt", "ge", "le", "eq", "ne", "contains", "between", "outside"].includes(r.op)
+							? tr("e.flt_phrase", RULE_OP_LABEL[r.op], r.value)
+							: `${RULE_OP_LABEL[r.op]} ${r.value}`;
 				row.createSpan({ cls: "ptb-rulecond", text: cond });
 				const edit = row.createEl("button", {
 					cls: "ptb-iconbtn ptb-rulebtn",
@@ -7656,13 +7647,14 @@ class PowerTablesSettingTab extends PluginSettingTab {
 	}
 
 	/** What this plugin is and which build is running, above the section list.
-	 *  Read off the manifest so it cannot drift from the released version. */
+	 *  Name and version are read off the manifest so they cannot drift from the
+	 *  released build; the description is localized, which the manifest is not. */
 	private renderAbout(el: HTMLElement) {
 		el.addClass("ptb-about");
 		const head = el.createDiv({ cls: "ptb-about-head" });
 		head.createSpan({ cls: "ptb-about-name", text: this.plugin.manifest.name });
 		head.createSpan({ cls: "ptb-about-version", text: "v" + this.plugin.manifest.version });
-		el.createDiv({ cls: "ptb-about-desc", text: this.plugin.manifest.description });
+		el.createDiv({ cls: "ptb-about-desc", text: tr("e.about_desc") });
 		// One Buy Me a Coffee page serves every Power Plugin, and a payment says
 		// nothing about which one it came from, nor about what the person wanted.
 		// The note that rides along can carry both, so it asks for both. The name is
@@ -7677,7 +7669,7 @@ class PowerTablesSettingTab extends PluginSettingTab {
 		const support = el.createDiv({ cls: "ptb-about-support" });
 		support.createEl("a", { text: tr("m.buy_me_a_coffee"), href: "https://buymeacoffee.com/powerplugins" });
 		support.createSpan({
-			text: `. One page covers every Power Plugin, so mention ${this.plugin.manifest.name} in the note, and say what would make it better while you are there. A good deal of what is in these plugins started as someone's note.`,
+			text: tr("e.about_support", this.plugin.manifest.name),
 		});
 	}
 
@@ -7780,6 +7772,24 @@ class PowerTablesSettingTab extends PluginSettingTab {
 	 *  both renderers draw from, so they cannot drift apart. */
 	private buildPages(): Page[] {
 		const general: Row[] = [
+			{
+				name: tr("e.set_language"),
+				desc: tr("e.set_language_desc"),
+				help: tr("e.set_language_help"),
+				build: (s) => {
+					s.addDropdown((d) =>
+						d
+							.addOption("auto", tr("e.lang_auto"))
+							.addOption("ja", "日本語")
+							.addOption("en", "English")
+							.setValue(loadLangSetting())
+							.onChange((v) => {
+								storeLangSetting(v as LangSetting);
+								new Notice(tr("e.lang_reload"), 10000);
+							})
+					);
+				},
+			},
 			{
 				name: tr("m.show_notifications"),
 				desc: tr("m.show_popup_notices_from_power_tables"),
@@ -7966,7 +7976,7 @@ class PowerTablesSettingTab extends PluginSettingTab {
 			},
 		});
 		appearance.push({
-			name: "AutoFilter",
+			name: tr("e.autofilter"),
 			desc: tr("m.a_filter_button_on_every_column"),
 			help: tr("m.puts_excel_s_filter_button_on"),
 			build: (s) => {
@@ -8023,30 +8033,6 @@ class PowerTablesSettingTab extends PluginSettingTab {
 
 		const enhanced: Row[] = [
 			{
-				name: tr("e.set_language"),
-				desc: tr("e.set_language_desc"),
-				help: tr("e.set_language_help"),
-				build: (s) => {
-					let stored = "auto";
-					try {
-						stored = window.localStorage.getItem(LANG_STORAGE_KEY) ?? "auto";
-					} catch {
-						/* storage unavailable */
-					}
-					s.addDropdown((d) =>
-						d
-							.addOption("auto", tr("e.lang_auto"))
-							.addOption("ja", "日本語")
-							.addOption("en", "English")
-							.setValue(stored)
-							.onChange((v) => {
-								storeLangSetting(v as "auto" | "ja" | "en");
-								new Notice(tr("e.lang_reload"), 10000);
-							})
-					);
-				},
-			},
-			{
 				name: tr("e.set_units"),
 				desc: tr("e.set_units_desc"),
 				help: tr("e.set_units_help"),
@@ -8076,7 +8062,7 @@ class PowerTablesSettingTab extends PluginSettingTab {
 		];
 
 		return [
-			{ id: "general", label: tr("m.general"), rows: general },
+			{ id: "general", label: tr("e.tab_general"), rows: general },
 			{ id: "enhanced", label: tr("e.tab_enhanced"), rows: enhanced },
 			{ id: "panel", label: tr("m.panel"), rows: panel },
 			{ id: "appearance", label: tr("m.appearance"), rows: appearance },
