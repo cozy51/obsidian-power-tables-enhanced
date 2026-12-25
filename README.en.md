@@ -69,7 +69,7 @@ The plugin id is `power-tables-enhanced`, so it can be installed next to the ori
 
 ## Language
 
-Go to Settings → Power Tables Enhanced → Enhanced → Language, and choose one of:
+The interface follows Obsidian's language by default. To change it, go to Settings → Power Tables Enhanced → General → Language, and choose one of:
 
 - Follow Obsidian
 - 日本語

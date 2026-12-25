@@ -43,7 +43,7 @@ import {
 	tableViolations,
 	withValidation,
 } from "../src/enhanced/validation";
-import { missingKeys, setLang, t } from "../src/i18n";
+import { missingKeys, resolveLang, setLang, t } from "../src/i18n";
 import { EN } from "../src/i18n/en";
 import { JA } from "../src/i18n/ja";
 import { ok, eq, errOf, applyPlan, section } from "./harness";
@@ -309,8 +309,16 @@ section("localization");
 	eq(bad.join(","), "", "Japanese uses no placeholder English does not supply");
 	setLang("ja");
 	eq(t("m.sum"), "合計", "Japanese lookup");
+	eq(t("e.flt_phrase", t("m.begins_with"), "東"), "東 で始まる", "a condition reads in Japanese order");
+	eq(t("e.tab_general"), "全般", "the General section is not the General number format");
 	eq(t("v.between", 1, 5), "1 以上 5 以下の値を入力してください。", "placeholders fill");
 	setLang("en");
 	eq(t("m.sum"), "Sum", "English lookup");
+	const g = globalThis as { moment?: unknown };
+	g.moment = { locale: () => "ja" };
+	eq(resolveLang("auto"), "ja", "auto follows a Japanese Obsidian without localStorage's language key");
+	eq(resolveLang("en"), "en", "an explicit choice wins");
+	delete g.moment;
+	eq(resolveLang("auto"), "en", "auto falls back to English");
 	eq(t("no.such.key"), "no.such.key", "an unknown key shows itself");
 }
