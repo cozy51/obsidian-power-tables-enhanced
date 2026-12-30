@@ -46,7 +46,9 @@ Obsidian の **標準 Markdown 表** を、Excel の代わりに使える表計�
 
 ## インストール
 
-[インストール手順](docs/install.md) を参照してください。要点は次のとおりです。
+[BRAT](https://github.com/TfTHacker/obsidian42-brat) に `cozy51/obsidian-power-tables-enhanced` を登録すると、インストールと更新ができます。
+
+手動で入れる場合の要点は次のとおりです。詳しくは [インストール手順](docs/install.md) を参照してください。
 
 1. [Releases](../../releases) から `main.js`・`manifest.json`・`styles.css` を入手します。
 2. Vault の `.obsidian/plugins/power-tables-enhanced/` に置きます。
@@ -81,6 +83,16 @@ npm run typecheck  # 型チェックのみ
 ```
 
 GitHub Actions で、プッシュとプルリクエストのたびにビルド・テスト・型チェックを実行します。
+
+### リリース
+
+BRAT は GitHub のリリースを見て更新を判断します。新しい版は次の手順で公開します。
+
+1. `CHANGELOG.md` の `## [未リリース]` に変更内容を書きます。
+2. `npm version patch --no-git-tag-version` を実行します（内容に応じて `minor` / `major`）。`package.json`・`manifest.json`・`versions.json`・`CHANGELOG.md` のバージョンがまとめて更新されます。
+3. コミットして `main` にマージします。GitHub Actions がタグとリリースを自動で作成します。
+
+バージョンを変えずに `main` へマージした場合、リリースは作成されません。
 
 ソース構成:
 

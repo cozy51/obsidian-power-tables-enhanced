@@ -28,10 +28,18 @@ Power Tables Enhanced は、Obsidian のコミュニティプラグインとし�
 
 [BRAT](https://github.com/TfTHacker/obsidian42-brat) をインストール済みの場合は、次の手順で入れられます。
 
-1. 「BRAT: Add a beta plugin for testing」を実行します。
-2. `cozy51/obsidian-power-tables-enhanced` を入力します。
+1. 「BRAT: Plugins: Add a beta plugin for testing (with or without version)」を実行します。
+2. `cozy51/obsidian-power-tables-enhanced` を入力し、バージョンは「最新バージョン」（Latest version）を選びます。
+3. 「インストール後にプラグインを有効化」（Enable after installing the plugin）をオンにして「プラグインを追加」（Add plugin）を押します。
 
-BRAT は更新も自動で行います。
+方法 1 や方法 3 で手動で入れている場合も、同じ手順で BRAT に登録できます。設定（`data.json`）はそのまま残ります。
+
+### BRAT で更新する
+
+- **手動**: コマンド「BRAT: Plugins: Check for updates to all beta plugins and UPDATE」を実行します。
+- **自動**: BRAT の設定で「起動時に Beta プラグインを自動更新」（Auto-update plugins at startup）をオンにすると、Obsidian の起動時に更新します。
+
+バージョンを固定して登録したプラグインは更新されません。更新したいときは「最新バージョン」で登録し直してください。
 
 ## 方法 3: ソースからビルドする
 
@@ -64,7 +72,7 @@ npm run build
 
 ## 言語の設定
 
-「設定」→「Power Tables Enhanced」→「拡張機能」タブ →「言語」で、次の 3 つから選べます。
+「設定」→「Power Tables Enhanced」→「全般」→「言語 / Language」で、次の 3 つから選べます。
 
 - **Obsidian の設定に合わせる**（既定）
 - **日本語**

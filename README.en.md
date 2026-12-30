@@ -62,6 +62,10 @@ Output is deterministic, and a note is written only when something actually chan
 
 ## Install
 
+With [BRAT](https://github.com/TfTHacker/obsidian42-brat): run "BRAT: Plugins: Add a beta plugin for testing (with or without version)" and enter `cozy51/obsidian-power-tables-enhanced`. BRAT also handles updates.
+
+Manually:
+
 1. Copy `main.js`, `manifest.json` and `styles.css` from a release into `<vault>/.obsidian/plugins/power-tables-enhanced/`.
 2. Enable the plugin under Community plugins.
 
